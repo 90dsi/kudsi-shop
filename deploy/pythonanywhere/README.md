@@ -256,6 +256,17 @@ cd ~/kudsi-shop
 git pull --ff-only
 ```
 
+If you'd rather do it from your PC, the API script pulls and reloads in one go:
+
+```powershell
+$env:PA_API_TOKEN = "<token from https://www.pythonanywhere.com/account/#api_token>"
+powershell -ExecutionPolicy Bypass -File deploy\pythonanywhere\deploy-hosting.ps1
+```
+
+It opens a Bash console, runs `git pull --ff-only` in `~/kudsi-shop`, presses
+**Reload**, and verifies that `/` shows the hosting card and `/host/` returns 200.
+Use `-RepoDir` / `-Username` / `-Domain` if your paths differ.
+
 If CSS/JS changed, rebuild and re-upload the asset bundle, then press **Reload** on
 the **Web** tab:
 
