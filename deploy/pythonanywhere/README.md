@@ -14,8 +14,8 @@ Free-tier limits to know before you start:
 | 512 MB storage | The SQLite database and assets fit easily. |
 
 Everything is enforced by three files in this folder: `wsgi.py` (entry point),
-`subpath.py` (serves the chooser at `/`, DEADCODE at `/play/` and the shop at
-`/shop/`) and `setup.sh` (one-shot bootstrap).
+`subpath.py` (serves the chooser at `/`, DEADCODE at `/play/`, Kudasai Hostings at
+`/host/` and the shop at `/shop/`) and `setup.sh` (one-shot bootstrap).
 
 ---
 

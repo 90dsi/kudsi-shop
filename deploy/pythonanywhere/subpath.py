@@ -1,9 +1,10 @@
 """Front door for the combined site.
 
-The domain root is a chooser: visitors pick the shop or DEADCODE. The shop is
-mounted at ``/shop/`` while its API, OAuth callbacks, avatars and payment
-webhooks stay at the site root. DEADCODE is served at ``/play/`` from
-``~/deadcode-root``; its hashed assets stay at ``/assets/``.
+The domain root is a chooser: visitors pick the shop, DEADCODE or the bot-hosting
+panel. The shop is mounted at ``/shop/`` while its API, OAuth callbacks, avatars
+and payment webhooks stay at the site root. DEADCODE is served at ``/play/`` from
+``~/deadcode-root``; its hashed assets stay at ``/assets/``. The hosting blueprint
+handles ``/host/`` itself.
 
 The shop's HTML is rewritten on the fly so its existing root-absolute links work
 under the new prefix without changing the Flask app. The rewrite is deliberately
