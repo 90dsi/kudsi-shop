@@ -14,24 +14,23 @@ Free-tier limits to know before you start:
 | 512 MB storage | The SQLite database and assets fit easily. |
 
 Everything is enforced by three files in this folder: `wsgi.py` (entry point),
-`subpath.py` (serves the chooser at `/`, DEADCODE at `/play/`, Kudasai Hostings at
-`/host/` and the shop at `/shop/`) and `setup.sh` (one-shot bootstrap).
+`subpath.py` (serves the chooser at `/`, DEADCODE at `/play/` and the shop at
+`/shop/`) and `setup.sh` (one-shot bootstrap).
 
 ---
 
 ## 0. Combined site layout
 
-The domain root is a chooser page. It sends visitors to **Kudsi Shop** at `/shop/`,
-**DEADCODE** at `/play/` or **Kudasai Hostings** at `/host/`. DEADCODE is a
-standalone Vite game that lives in [`deadcode/`](../../deadcode). The Flask shop is
-mounted at `/shop/`, while its API, OAuth callbacks, avatars and payment webhooks
-stay at the root so existing provider configuration and cookies keep working.
+The domain root is a chooser page. It sends visitors to **Kudsi Shop** at `/shop/`
+or **DEADCODE** at `/play/`. DEADCODE is a standalone Vite game that lives in
+[`deadcode/`](../../deadcode). The Flask shop is mounted at `/shop/`, while its API,
+OAuth callbacks, avatars and payment webhooks stay at the root so existing provider
+configuration and cookies keep working.
 
 | URL | Served by | Source |
 | --- | --- | --- |
 | `/` | `subpath.py` | `deploy/pythonanywhere/landing.html` |
 | `/play/`, `/play/*` | `subpath.py` | `/home/<username>/deadcode-root/index.html` |
-| `/host/`, `/host/*` | Flask blueprint | `hosting/` in this repository |
 | `/favicon.svg` | `subpath.py` | `/home/<username>/deadcode-root/favicon.svg` |
 | `/assets/*` | PythonAnywhere static mapping | `/home/<username>/deadcode-root/assets/` |
 | `/shop/`, `/shop/*.html` | Flask through `subpath.py` | `public/` in this repository |
@@ -61,24 +60,6 @@ DEADCODE is built and uploaded with its own script (see
 $env:PA_API_TOKEN = "<your PythonAnywhere API token>"
 powershell -ExecutionPolicy Bypass -File deadcode\scripts\deploy-pythonanywhere.ps1
 ```
-
-### Bot-hosting panel (`/host/`)
-
-**Kudasai Hostings** is a Flask blueprint in [`hosting/`](../../hosting) that shares
-the shop's accounts and sessions but keeps a **separate SQLite database** at
-`<data>/hosting/hosting.db`. It does not read or write `store.db`. Uploads live in
-`<data>/hosting/bots/<bot id>/files`.
-
-- Users sign in with their shop email/password, submit a bot, and track it in a dashboard.
-- Every upload is statically scanned before review; credential checkers, carding, combo
-  lists, miners, spam, scanners, proxies and self-bots are rejected.
-- An admin reviews the files and can approve or reject with a reason.
-- PythonAnywhere cannot run long-lived child processes, so approval queues the bot and
-  says so plainly; execution needs the standalone runner process from the Node project.
-- The browser is rate-limited: 5 pending/approved bots per account and 5 submissions per
-  30 minutes.
-
-No extra static mapping is needed — `/host/assets/host.css` is served by the blueprint.
 
 ---
 
@@ -223,9 +204,8 @@ curl -s https://<username>.pythonanywhere.com/api/health
 
 Then check:
 
-- [ ] `/` shows the chooser with links to `/shop/`, `/play/` and `/host/`
+- [ ] `/` shows the chooser with links to `/shop/` and `/play/`
 - [ ] `/play/` loads DEADCODE and `/assets/*` returns 200
-- [ ] `/host/` loads the hosting panel and `/host/login` accepts a shop account
 - [ ] `/shop/` loads the storefront with products
 - [ ] `https://<username>.pythonanywhere.com/shop/login.html` shows the Telegram/Discord cards
 - [ ] `/login.html` and `/dashboard.html` redirect under `/shop/`
@@ -255,21 +235,6 @@ For shop-only changes:
 cd ~/kudsi-shop
 git pull --ff-only
 ```
-
-If you'd rather do it from your PC, the API script uploads the panel files and reloads:
-
-```powershell
-$env:PA_API_TOKEN = "<token from https://www.pythonanywhere.com/account/#api_token>"
-powershell -ExecutionPolicy Bypass -File deploy\pythonanywhere\deploy-hosting.ps1
-```
-
-It uploads `app.py`, `notify.py`, the landing page, `subpath.py` and the whole
-`hosting/` package with the files API, presses **Reload**, and verifies that `/`
-shows the hosting card and `/host/` returns 200. This is the path that works on
-free accounts — their API cannot start consoles or scheduled tasks. Use
-`-AppDir` / `-Username` / `-Domain` if your paths differ, and `-DryRun` to preview.
-For future changes, `git pull --ff-only` in the server's Bash console is still
-the simplest route.
 
 If CSS/JS changed, rebuild and re-upload the asset bundle, then press **Reload** on
 the **Web** tab:

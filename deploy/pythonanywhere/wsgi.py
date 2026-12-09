@@ -8,9 +8,6 @@ Layout assumed:
     /home/<you>/kudsi-data      -> SQLite database + secret key (persists)
     /home/<you>/deadcode-root   -> built DEADCODE site (served at /)
     /home/<you>/shop-assets     -> shop CSS/JS/icons (served at /shop/assets/)
-
-The bot-hosting panel at /host/ is a Flask blueprint inside this repository. Its
-own database and uploads live under <kudsi-data>/hosting/.
 """
 
 import os

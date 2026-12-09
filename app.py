@@ -21,7 +21,6 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 import auth
 import crypto
 import delivery
-import hosting
 import mailer
 import marketplace
 import notify
@@ -96,7 +95,6 @@ if os.environ.get("TRUST_PROXY", "0") == "1":
 
 init_db()
 app.register_blueprint(marketplace.bp)
-app.register_blueprint(hosting.bp)
 
 
 def base_url() -> str:
