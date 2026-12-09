@@ -256,16 +256,20 @@ cd ~/kudsi-shop
 git pull --ff-only
 ```
 
-If you'd rather do it from your PC, the API script pulls and reloads in one go:
+If you'd rather do it from your PC, the API script uploads the panel files and reloads:
 
 ```powershell
 $env:PA_API_TOKEN = "<token from https://www.pythonanywhere.com/account/#api_token>"
 powershell -ExecutionPolicy Bypass -File deploy\pythonanywhere\deploy-hosting.ps1
 ```
 
-It opens a Bash console, runs `git pull --ff-only` in `~/kudsi-shop`, presses
-**Reload**, and verifies that `/` shows the hosting card and `/host/` returns 200.
-Use `-RepoDir` / `-Username` / `-Domain` if your paths differ.
+It uploads `app.py`, `notify.py`, the landing page, `subpath.py` and the whole
+`hosting/` package with the files API, presses **Reload**, and verifies that `/`
+shows the hosting card and `/host/` returns 200. This is the path that works on
+free accounts — their API cannot start consoles or scheduled tasks. Use
+`-AppDir` / `-Username` / `-Domain` if your paths differ, and `-DryRun` to preview.
+For future changes, `git pull --ff-only` in the server's Bash console is still
+the simplest route.
 
 If CSS/JS changed, rebuild and re-upload the asset bundle, then press **Reload** on
 the **Web** tab:
