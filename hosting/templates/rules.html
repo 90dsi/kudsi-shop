@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Acceptable use — Kudasai Hostings{% endblock %}
+{% block content %}
+<section class="head">
+  <div>
+    <span class="eyebrow">acceptable use</span>
+    <h1>What you can and cannot host</h1>
+    <p class="muted">Every submission is scanned automatically and reviewed by a human before anything runs.</p>
+  </div>
+</section>
+
+<div class="card pad prose">
+  <h2>Not allowed</h2>
+  <ul>
+    <li><b>Credential checkers</b> — logging into accounts with lists of email/password pairs (Microsoft, Roblox, Netflix, Steam, any platform).</li>
+    <li><b>Carding / BIN / CVV checking</b>, or anything that reads stored payment data.</li>
+    <li><b>Combo lists</b> or any file of stolen credentials.</li>
+    <li><b>Spam</b> — mass DMs, mass email, invite scraping, raid tools.</li>
+    <li><b>Scanners / floods</b> — port scans, DDoS, brute force, credential stuffing.</li>
+    <li><b>Miners</b> — crypto mining, pool connections, CPU-hogging hashing.</li>
+    <li><b>Proxies, VPNs, tunnels</b> — ngrok, cloudflared, SOCKS/HTTP proxies.</li>
+    <li><b>Self-bots</b> — automating a personal Discord/Telegram account instead of a bot account.</li>
+    <li><b>Malware</b>, phishing pages, stolen content, or anything illegal where you live.</li>
+  </ul>
+
+  <h2>How enforcement works</h2>
+  <ul>
+    <li>Uploads are statically scanned; blocked categories are rejected before review.</li>
+    <li>Reviewers can read every file before approving.</li>
+    <li>Accounts are limited to 5 live bots and 5 submissions per 30 minutes.</li>
+    <li>Approved bots are recorded; running them requires the dedicated runner process.</li>
+  </ul>
+
+  <h2>Your responsibility</h2>
+  <p>
+    You must own or have permission to use every account, token and file you upload.
+    Secrets are stored on the server and injected into the process; do not upload credentials you
+    are not allowed to use. The operator may stop or delete any bot at any time.
+  </p>
+
+  <div class="row mt">
+    <a class="btn btn-primary btn-sm" href="{{ url_for('hosting.submit') }}">submit a bot</a>
+    <a class="btn btn-sm" href="{{ url_for('hosting.index') }}">back home</a>
+  </div>
+</div>
+{% endblock %}

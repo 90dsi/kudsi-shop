@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}{{ bot.name }} — Kudasai Hostings{% endblock %}
+{% block content %}
+<section class="head">
+  <div>
+    <span class="eyebrow">{{ bot.type }} bot</span>
+    <h1>{{ bot.name }} <span class="pill {{ bot.status }}">{{ bot.status }}</span></h1>
+    <p class="muted">Submitted {{ bot.created_at[:10] }} · {{ size_human }} · {{ bot.runtime }} · entry <code>{{ bot.entry or '—' }}</code></p>
+  </div>
+  <div class="row">
+    {% if host_user.role == 'admin' %}
+      <a class="btn" href="{{ url_for('hosting.admin_bot', bot_id=bot.id) }}">admin view</a>
+    {% endif %}
+    <a class="btn" href="{{ url_for('hosting.dashboard') }}">back</a>
+  </div>
+</section>
+
+{% if bot.status == 'rejected' %}
+  <div class="flash bad"><b>Rejected.</b> {{ bot.reason or 'No reason given.' }}</div>
+{% elif bot.status == 'approved' %}
+  <div class="flash good"><b>Approved.</b> {{ bot.runtime_message }}</div>
+{% else %}
+  <div class="flash"><b>In review.</b> {{ bot.runtime_message }}</div>
+{% endif %}
+
+<div class="grid two">
+  <div class="card pad">
+    <h2>Details</h2>
+    <dl class="kv">
+      <dt>status</dt><dd>{{ bot.status }}</dd>
+      <dt>runtime</dt><dd>{{ bot.runtime }}</dd>
+      <dt>entry</dt><dd><code>{{ bot.entry or '—' }}</code></dd>
+      <dt>contact</dt><dd>{{ bot.contact or '—' }}</dd>
+      <dt>size</dt><dd>{{ size_human }}</dd>
+      <dt>submitted</dt><dd>{{ bot.created_at }}</dd>
+    </dl>
+    <p class="muted">{{ bot.description or 'No description.' }}</p>
+  </div>
+
+  <div class="card pad">
+    <div class="row between"><h2>Safety scan</h2>
+      <span class="pill {{ 'rejected' if scan.blocked else ('pending' if scan.findings else 'approved') }}">
+        {{ 'blocked' if scan.blocked else (scan.findings|length ~ ' warning(s)' if scan.findings else 'clean') }}
+      </span>
+    </div>
+    {% if scan.findings %}
+      <ul class="findings">
+        {% for f in scan.findings %}
+          <li class="{{ f.severity }}">
+            <b>{{ f.title }}</b> · <span class="mono">{{ f.file }}{% if f.line %}:{{ f.line }}{% endif %}</span>
+            <span class="muted">{{ f.why }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">No credential checkers, miners, spam, scanners or tunnels found.</p>
+    {% endif %}
+  </div>
+</div>
+
+<div class="grid two mt">
+  <div class="card pad">
+    <div class="row between">
+      <h2>Files ({{ files|length }})</h2>
+      <a class="btn btn-sm" href="{{ url_for('hosting.download_all', bot_id=bot.id) }}">download all</a>
+    </div>
+    {% if files %}
+      <ul class="files">
+        {% for f in files %}
+          <li>
+            <a href="{{ url_for('hosting.bot_file', bot_id=bot.id, path=f.path) }}">{{ f.path }}</a>
+            <span class="tiny">{{ f.size_human }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">No files.</p>
+    {% endif %}
+  </div>
+
+  <div class="card pad">
+    <h2>Secrets</h2>
+    {% if env_keys %}
+      <p class="muted">Keys present (values hidden):</p>
+      <div class="chips">{% for key in env_keys %}<span class="chip mono">{{ key }}</span>{% endfor %}</div>
+    {% else %}
+      <p class="muted">No secrets saved.</p>
+    {% endif %}
+    <h2 class="mt">Timeline</h2>
+    <ul class="timeline">
+      {% for e in events %}
+        <li><span class="tiny">{{ e.created_at }}</span> <b>{{ e.type }}</b> {{ e.message }}</li>
+      {% else %}
+        <li class="muted">No events yet.</li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+
+{% if bot.status == 'pending' %}
+  <form method="post" action="{{ url_for('hosting.delete_bot', bot_id=bot.id) }}" class="mt" onsubmit="return confirm('Delete this bot and its files?')">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}" />
+    <button class="btn btn-danger btn-sm" type="submit">delete submission</button>
+  </form>
+{% endif %}
+{% endblock %}

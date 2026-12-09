@@ -34,12 +34,13 @@ _FALLBACK_CHOOSER = """<!doctype html>
 main{width:min(760px,100%)}h1{font-size:clamp(34px,7vw,64px);margin:0 0 8px}p{color:#9aa3b8;margin:0 0 28px}
 a{display:block;margin:12px 0;padding:24px;border:1px solid #2a2f3d;border-radius:14px;color:inherit;text-decoration:none;background:#0b0d12}
 a strong{display:block;font-size:22px;margin-bottom:6px}a span{color:#9aa3b8;font-size:14px}
-a.shop:hover{border-color:#6c5ce7}a.game:hover{border-color:#39ff88}
+a.shop:hover{border-color:#6c5ce7}a.game:hover{border-color:#39ff88}a.host:hover{border-color:#5aa9ff}
 </style></head><body><main>
 <h1>Choose your side.</h1>
-<p>Buy something or break something.</p>
+<p>Buy something, break something, or run something.</p>
 <a class="shop" href="/shop/"><strong>Kudsi Shop</strong><span>Game cards, gift cards and wallet top-ups.</span></a>
 <a class="game" href="/play/"><strong>DEADCODE</strong><span>Words of War typing arcade. Phone-friendly.</span></a>
+<a class="host" href="/host/"><strong>Kudasai Hostings</strong><span>Upload and run your Telegram or Discord bot.</span></a>
 </main></body></html>""".encode("utf-8")
 
 # Shop HTML pages that should live under /shop/. Bare paths at the root are

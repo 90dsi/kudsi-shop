@@ -33,6 +33,8 @@ EVENTS = {
     "market_withdrawal": "Seller withdrawal requests / decisions",
     "market_dispute": "Marketplace disputes",
     "market_refund": "Marketplace refunds",
+    "host_submit": "New bot-hosting submissions",
+    "host_decision": "Bot-hosting approvals / rejections",
 }
 
 

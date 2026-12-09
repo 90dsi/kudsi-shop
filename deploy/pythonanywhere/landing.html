@@ -6,9 +6,9 @@
     <meta name="theme-color" content="#05070e" />
     <meta
       name="description"
-      content="Choose Kudsi Shop for game cards and gift cards, or DEADCODE for the Words of War typing arcade."
+      content="Choose Kudsi Shop for game cards and gift cards, DEADCODE for the Words of War typing arcade, or Kudasai Hostings to run your bot."
     />
-    <title>Kudsi Shop / DEADCODE</title>
+    <title>Kudsi Shop / DEADCODE / Hosting</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <style>
       :root {
@@ -22,6 +22,8 @@
         --shop-b: #00d4a0;
         --game-a: #39ff88;
         --game-b: #d8b45a;
+        --host-a: #5aa9ff;
+        --host-b: #b78bff;
       }
 
       * {
@@ -120,7 +122,7 @@
 
       .cards {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: clamp(14px, 2.2vw, 24px);
       }
 
@@ -181,6 +183,15 @@
           #07110b;
       }
 
+      .card--host {
+        --a: var(--host-a);
+        --b: var(--host-b);
+        background:
+          linear-gradient(160deg, color-mix(in srgb, var(--a) 12%, transparent), transparent 46%),
+          linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.006)),
+          #070b14;
+      }
+
       .card__top {
         display: flex;
         align-items: center;
@@ -220,6 +231,10 @@
       .card--game .card__mark {
         font-size: clamp(30px, 4.4vw, 46px);
         letter-spacing: -0.02em;
+      }
+
+      .card--host .card__mark {
+        font-size: clamp(38px, 5.2vw, 58px);
       }
 
       .card__name {
@@ -296,6 +311,12 @@
         text-transform: uppercase;
       }
 
+      @media (max-width: 1100px) {
+        .cards {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
       @media (max-width: 760px) {
         body {
           padding: 18px;
@@ -341,11 +362,11 @@
     <main class="shell">
       <header class="masthead">
         <span class="mark">90<span>DSI</span></span>
-        <p class="kicker">Two worlds // one domain</p>
+        <p class="kicker">Three worlds // one domain</p>
       </header>
 
       <h1>Choose your side.</h1>
-      <p class="lede">Buy something. Break something. Both are one tap away.</p>
+      <p class="lede">Buy something. Break something. Run something. All one tap away.</p>
 
       <div class="cards">
         <a class="card card--shop" href="/shop/">
@@ -385,10 +406,30 @@
           </span>
           <span class="card__note">Phone mode // Words of War arcade only</span>
         </a>
+
+        <a class="card card--host" href="/host/">
+          <span class="card__top">
+            <span class="badge">Hosting</span>
+            <span class="card__no">03</span>
+          </span>
+          <span class="card__mark" aria-hidden="true">{ }</span>
+          <span class="card__name">Kudasai <em>Hostings</em></span>
+          <span class="card__copy">
+            Upload your Telegram or Discord bot, add secrets, and let an admin review it.
+            Files, logs and status live in one private dashboard.
+          </span>
+          <span class="card__cta">
+            Open hosting
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="square" />
+            </svg>
+          </span>
+          <span class="card__note">24/7 panel // reviewed before it runs</span>
+        </a>
       </div>
 
       <footer class="foot">
-        <span>Kudsi Shop &amp; DEADCODE</span>
+        <span>Kudsi Shop · DEADCODE · Kudasai Hostings</span>
         <span>No download required</span>
       </footer>
     </main>
