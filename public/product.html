@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="/js/theme.js?v=3"></script>
+  <title>Listing — Kudsi Shop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+  <link rel="stylesheet" href="/css/ui.css?v=9" />
+  <link rel="stylesheet" href="/css/theme.css?v=4" />
+  <link rel="stylesheet" href="/css/market.css?v=1" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <meta name="theme-color" content="#05070e" />
+</head>
+<body class="mkt-body">
+  <header class="mkt-nav">
+    <div class="mkt-shell mkt-nav-inner">
+      <a class="mkt-brand" href="/marketplace.html">
+        <span class="brand-mark" data-app-name>K</span>
+        <span><span data-app-name>Kudsi Shop</span><small>Marketplace</small></span>
+      </a>
+      <nav class="mkt-links" id="mktLinks">
+        <a href="/marketplace.html">Browse</a>
+        <a href="/purchases.html" data-auth-only>My purchases</a>
+        <a href="/seller-apply.html" data-auth-only>Sell</a>
+      </nav>
+      <span class="spacer"></span>
+      <div class="mkt-actions" id="mktActions"></div>
+      <button class="mkt-burger" id="mktBurger" type="button" aria-label="Open menu">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="mkt-page">
+    <div class="mkt-shell">
+      <div class="mkt-breadcrumb">
+        <a href="/marketplace.html">Marketplace</a><span>/</span>
+        <a href="/marketplace.html" id="crumbCat">Listings</a><span>/</span>
+        <span id="crumbName">Loading…</span>
+      </div>
+
+      <div id="productRoot">
+        <div class="mkt-detail">
+          <div class="mkt-skel" style="aspect-ratio:16/10"></div>
+          <div class="mkt-panel"><div class="mkt-skel" style="height:260px;border:0"></div></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="mkt-foot">
+    <div class="mkt-shell mkt-foot-inner">
+      <span>© <span id="footYear"></span> <span data-app-name>Kudsi Shop</span> — escrow-protected marketplace.</span>
+      <span><a href="/marketplace.html">Marketplace</a> · <a href="/purchases.html">Purchases</a></span>
+    </div>
+  </footer>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/market.js?v=1"></script>
+  <script src="/js/product.js?v=1"></script>
+</body>
+</html>

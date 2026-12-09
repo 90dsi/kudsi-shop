@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Sign in — Kudasai Hostings{% endblock %}
+{% block content %}
+<section class="auth">
+  <div class="card pad auth-card">
+    <span class="eyebrow">bot hosting</span>
+    <h1>Welcome back.</h1>
+    <p class="muted">Sign in with your shop account. The hosting panel shares accounts with 90dsi.</p>
+
+    {% if error %}<div class="flash bad">{{ error }}</div>{% endif %}
+
+    <form method="post" class="stack">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}" />
+      <label>email
+        <input type="email" name="email" value="{{ email }}" autocomplete="email" required autofocus />
+      </label>
+      <label>password
+        <input type="password" name="password" autocomplete="current-password" required />
+      </label>
+      <button class="btn btn-primary block" type="submit">sign in</button>
+    </form>
+
+    <p class="tiny mt-2">
+      No account? <a href="/shop/login.html">Create one in the shop</a> ·
+      <a href="/shop/login.html">Forgot password</a>
+    </p>
+  </div>
+</section>
+{% endblock %}

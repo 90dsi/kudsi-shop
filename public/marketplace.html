@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="/js/theme.js?v=3"></script>
+  <title>Marketplace — Kudsi Shop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+  <link rel="stylesheet" href="/css/ui.css?v=9" />
+  <link rel="stylesheet" href="/css/theme.css?v=4" />
+  <link rel="stylesheet" href="/css/market.css?v=1" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <meta name="theme-color" content="#05070e" />
+</head>
+<body class="mkt-body">
+  <header class="mkt-nav">
+    <div class="mkt-shell mkt-nav-inner">
+      <a class="mkt-brand" href="/marketplace.html">
+        <span class="brand-mark" data-app-name>K</span>
+        <span><span data-app-name>Kudsi Shop</span><small>Marketplace</small></span>
+      </a>
+      <nav class="mkt-links" id="mktLinks">
+        <a class="active" href="/marketplace.html">Browse</a>
+        <a href="#sellers">Sellers</a>
+        <a href="/purchases.html" data-auth-only>My purchases</a>
+        <a href="/seller-apply.html" data-auth-only>Sell</a>
+      </nav>
+      <span class="spacer"></span>
+      <div class="mkt-nav-search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5" stroke-linecap="round"/></svg>
+        <input id="navSearch" type="search" placeholder="Search digital goods…" aria-label="Search marketplace" />
+      </div>
+      <div class="mkt-actions" id="mktActions"></div>
+      <button class="mkt-burger" id="mktBurger" type="button" aria-label="Open menu">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="mkt-page">
+    <div class="mkt-shell">
+      <div class="mkt-hint-box" data-market-disabled hidden style="margin-bottom:1rem">
+        The marketplace is temporarily paused by an administrator. Browsing is still available but new purchases are disabled.
+      </div>
+
+      <section class="mkt-hero">
+        <div>
+          <span class="mkt-eyebrow">Escrow-protected marketplace</span>
+          <h1>Digital goods from<br /><span class="gradient-text">verified independent sellers.</span></h1>
+          <p>
+            Accounts, licenses, subscriptions and services — every order is protected by escrow.
+            Funds release to the seller only after you confirm delivery.
+          </p>
+          <div class="mkt-hero-actions">
+            <a class="btn btn-primary btn-glow" href="#browse">Explore listings</a>
+            <a class="btn btn-ghost" href="/seller-apply.html">Start selling</a>
+          </div>
+        </div>
+        <div class="mkt-hero-stats" id="heroStats">
+          <div class="mkt-stat"><div class="label">Verified sellers</div><div class="value" data-stat="sellers">—</div><div class="sub">admin-approved</div></div>
+          <div class="mkt-stat"><div class="label">Active listings</div><div class="value" data-stat="products">—</div><div class="sub">reviewed &amp; approved</div></div>
+          <div class="mkt-stat"><div class="label">Completed orders</div><div class="value" data-stat="completedOrders">—</div><div class="sub">buyer confirmed</div></div>
+          <div class="mkt-stat"><div class="label">Escrow</div><div class="value">100%</div><div class="sub">funds held safely</div></div>
+        </div>
+      </section>
+
+      <section class="mkt-section">
+        <div class="mkt-section-head">
+          <div><h2>Shop by category</h2><p>Curated digital goods across every category.</p></div>
+        </div>
+        <div class="mkt-chips" id="categoryChips">
+          <span class="mkt-chip" aria-pressed="true">All</span>
+        </div>
+      </section>
+
+      <section class="mkt-section">
+        <div class="mkt-section-head">
+          <div><h2>Featured listings</h2><p>Hand-picked offers from approved sellers.</p></div>
+        </div>
+        <div class="mkt-grid" id="featuredGrid"></div>
+      </section>
+
+      <section class="mkt-section" id="browse">
+        <div class="mkt-section-head">
+          <div><h2>Browse the marketplace</h2><p>Search and filter every active listing.</p></div>
+        </div>
+        <div class="mkt-toolbar">
+          <div class="grow">
+            <input id="marketSearch" type="search" placeholder="Search products, categories or sellers…" aria-label="Search listings" />
+          </div>
+          <select id="marketSort" aria-label="Sort listings">
+            <option value="featured">Featured</option>
+            <option value="newest">Newest</option>
+            <option value="price-asc">Price: low to high</option>
+            <option value="price-desc">Price: high to low</option>
+            <option value="rating">Top rated</option>
+            <option value="name">Name A–Z</option>
+          </select>
+          <span class="result-count" id="marketCount">Loading…</span>
+        </div>
+        <div class="mkt-grid" id="marketGrid"></div>
+        <div class="mkt-mt" style="display:flex;justify-content:center">
+          <button class="btn btn-ghost" id="loadMore" type="button" hidden>Load more listings</button>
+        </div>
+      </section>
+
+      <section class="mkt-section" id="sellers">
+        <div class="mkt-section-head">
+          <div><h2>Top sellers</h2><p>Independent sellers with completed, verified orders.</p></div>
+        </div>
+        <div class="mkt-sellers" id="sellerList"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="mkt-foot">
+    <div class="mkt-shell mkt-foot-inner">
+      <span>© <span id="footYear"></span> <span data-app-name>Kudsi Shop</span> — marketplace protected by escrow.</span>
+      <span><a href="/">Main store</a> · <a href="/dashboard.html">Dashboard</a> · <a href="/seller-apply.html">Become a seller</a></span>
+    </div>
+  </footer>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/market.js?v=1"></script>
+  <script src="/js/marketplace.js?v=1"></script>
+</body>
+</html>

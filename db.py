@@ -299,9 +299,218 @@ CREATE TABLE IF NOT EXISTS notification_log (
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
+-- ------------------------------------------------------------- marketplace
+-- Seller identity is kept separate from users.role so a customer account can
+-- never grant itself seller powers: only an admin decision creates a profile.
+CREATE TABLE IF NOT EXISTS seller_profiles (
+    id               INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id          INTEGER NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
+    display_name     TEXT NOT NULL DEFAULT '',
+    bio              TEXT NOT NULL DEFAULT '',
+    status           TEXT NOT NULL DEFAULT 'active'
+                     CHECK (status IN ('active', 'suspended', 'revoked')),
+    commission_bps   INTEGER,                 -- seller-specific override
+    payout_method    TEXT,
+    payout_details   TEXT,
+    suspended_reason TEXT,
+    approved_at      TEXT,
+    created_at       TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at       TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS seller_applications (
+    id                   TEXT PRIMARY KEY,
+    user_id              INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    discord              TEXT,
+    telegram             TEXT,
+    sell_intent          TEXT NOT NULL DEFAULT '',
+    business_description TEXT NOT NULL DEFAULT '',
+    experience           TEXT,
+    portfolio            TEXT,
+    additional_info      TEXT,
+    status               TEXT NOT NULL DEFAULT 'pending'
+                         CHECK (status IN ('pending', 'under_review', 'more_info',
+                                           'approved', 'rejected')),
+    admin_notes          TEXT,                -- private, never shown to the applicant
+    decision_note        TEXT,                -- shared with the applicant
+    reviewed_by          INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    reviewed_at          TEXT,
+    created_at           TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at           TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- Uploaded files (application documents, product pictures). Random on-disk
+-- name, validated type and size; never served as the original filename.
+CREATE TABLE IF NOT EXISTS market_files (
+    id            TEXT PRIMARY KEY,
+    owner_id      INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    purpose       TEXT NOT NULL DEFAULT 'document',
+    original_name TEXT NOT NULL,
+    stored_name   TEXT NOT NULL,
+    mime          TEXT,
+    size_bytes    INTEGER NOT NULL DEFAULT 0,
+    is_public     INTEGER NOT NULL DEFAULT 0,
+    created_at    TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS seller_documents (
+    id             TEXT PRIMARY KEY,
+    application_id TEXT NOT NULL REFERENCES seller_applications(id) ON DELETE CASCADE,
+    file_id        TEXT NOT NULL REFERENCES market_files(id) ON DELETE CASCADE,
+    label          TEXT,
+    created_at     TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS product_images (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    product_id TEXT NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+    file_id    TEXT REFERENCES market_files(id) ON DELETE SET NULL,
+    url        TEXT,
+    sort_order INTEGER NOT NULL DEFAULT 0
+);
+
+-- One immutable commission snapshot per marketplace order. Changing the live
+-- rate never rewrites this row.
+CREATE TABLE IF NOT EXISTS platform_commissions (
+    id              INTEGER PRIMARY KEY AUTOINCREMENT,
+    order_id        TEXT NOT NULL UNIQUE REFERENCES orders(id) ON DELETE CASCADE,
+    seller_id       INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    gross_cents     INTEGER NOT NULL CHECK (gross_cents > 0),
+    commission_bps  INTEGER NOT NULL CHECK (commission_bps >= 0),
+    commission_cents INTEGER NOT NULL CHECK (commission_cents >= 0),
+    status          TEXT NOT NULL DEFAULT 'pending'
+                    CHECK (status IN ('pending', 'earned', 'refunded', 'void')),
+    created_at      TEXT NOT NULL DEFAULT (datetime('now')),
+    earned_at       TEXT
+);
+
+CREATE TABLE IF NOT EXISTS escrow_transactions (
+    id             INTEGER PRIMARY KEY AUTOINCREMENT,
+    order_id       TEXT NOT NULL UNIQUE REFERENCES orders(id) ON DELETE CASCADE,
+    buyer_id       INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    seller_id      INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    amount_cents   INTEGER NOT NULL CHECK (amount_cents > 0),
+    status         TEXT NOT NULL DEFAULT 'held'
+                   CHECK (status IN ('held', 'pending_release', 'released',
+                                     'refunded', 'partially_refunded', 'cancelled')),
+    released_cents INTEGER NOT NULL DEFAULT 0,
+    refunded_cents INTEGER NOT NULL DEFAULT 0,
+    created_at     TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at     TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- Append-only seller balance ledger. pending_delta/available_delta are signed
+-- integer cents, and every row stores the balances before and after it.
+CREATE TABLE IF NOT EXISTS seller_earnings (
+    id                  INTEGER PRIMARY KEY AUTOINCREMENT,
+    seller_id           INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    order_id            TEXT REFERENCES orders(id) ON DELETE SET NULL,
+    kind                TEXT NOT NULL
+                        CHECK (kind IN ('sale', 'release', 'refund',
+                                        'withdrawal_hold', 'withdrawal_refund',
+                                        'withdrawal_paid', 'adjustment')),
+    pending_delta_cents INTEGER NOT NULL DEFAULT 0,
+    available_delta_cents INTEGER NOT NULL DEFAULT 0,
+    pending_before_cents  INTEGER NOT NULL DEFAULT 0,
+    pending_after_cents   INTEGER NOT NULL DEFAULT 0,
+    available_before_cents INTEGER NOT NULL DEFAULT 0,
+    available_after_cents  INTEGER NOT NULL DEFAULT 0,
+    reference           TEXT,
+    note                TEXT,
+    created_at          TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS disputes (
+    id              TEXT PRIMARY KEY,
+    order_id        TEXT NOT NULL UNIQUE REFERENCES orders(id) ON DELETE CASCADE,
+    buyer_id        INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    seller_id       INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    status          TEXT NOT NULL DEFAULT 'open'
+                    CHECK (status IN ('open', 'seller_response', 'admin_review',
+                                      'more_info', 'resolved_released',
+                                      'resolved_refunded', 'resolved_partial',
+                                      'cancelled')),
+    reason          TEXT NOT NULL DEFAULT '',
+    description     TEXT NOT NULL DEFAULT '',
+    refund_cents    INTEGER NOT NULL DEFAULT 0,
+    resolution_note TEXT,
+    resolved_by     INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    resolved_at     TEXT,
+    created_at      TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at      TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS dispute_evidence (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    dispute_id  TEXT NOT NULL REFERENCES disputes(id) ON DELETE CASCADE,
+    uploader_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    role        TEXT NOT NULL DEFAULT 'buyer'
+                CHECK (role IN ('buyer', 'seller', 'admin')),
+    file_id     TEXT REFERENCES market_files(id) ON DELETE SET NULL,
+    note        TEXT,
+    created_at  TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS seller_reviews (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    order_id   TEXT NOT NULL UNIQUE REFERENCES orders(id) ON DELETE CASCADE,
+    seller_id  INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    buyer_id   INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    rating     INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),
+    body       TEXT,
+    status     TEXT NOT NULL DEFAULT 'visible'
+               CHECK (status IN ('visible', 'hidden')),
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- Every marketplace money movement, in one readable audit ledger.
+CREATE TABLE IF NOT EXISTS marketplace_transactions (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    order_id     TEXT,
+    user_id      INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    seller_id    INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    kind         TEXT NOT NULL,
+    direction    TEXT NOT NULL CHECK (direction IN ('credit', 'debit', 'hold', 'none')),
+    amount_cents INTEGER NOT NULL DEFAULT 0,
+    status       TEXT NOT NULL DEFAULT 'completed',
+    reference    TEXT,
+    note         TEXT,
+    created_at   TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS marketplace_audit (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    actor_id    INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    actor_role  TEXT,
+    action      TEXT NOT NULL,
+    entity_type TEXT,
+    entity_id   TEXT,
+    detail      TEXT,
+    created_at  TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
 CREATE INDEX IF NOT EXISTS idx_orders_user   ON orders(user_id);
 CREATE INDEX IF NOT EXISTS idx_orders_email  ON orders(email);
 CREATE INDEX IF NOT EXISTS idx_orders_state  ON orders(status, provider);
+CREATE INDEX IF NOT EXISTS idx_seller_app_user ON seller_applications(user_id, created_at);
+CREATE INDEX IF NOT EXISTS idx_seller_app_state ON seller_applications(status, created_at);
+CREATE INDEX IF NOT EXISTS idx_seller_docs_app ON seller_documents(application_id);
+CREATE INDEX IF NOT EXISTS idx_product_images ON product_images(product_id, sort_order);
+CREATE INDEX IF NOT EXISTS idx_commissions_seller ON platform_commissions(seller_id, created_at);
+CREATE INDEX IF NOT EXISTS idx_escrow_seller ON escrow_transactions(seller_id, created_at);
+CREATE INDEX IF NOT EXISTS idx_earnings_seller ON seller_earnings(seller_id, id);
+CREATE INDEX IF NOT EXISTS idx_earnings_order ON seller_earnings(order_id);
+CREATE INDEX IF NOT EXISTS idx_disputes_state ON disputes(status, created_at);
+CREATE INDEX IF NOT EXISTS idx_disputes_seller ON disputes(seller_id, created_at);
+CREATE INDEX IF NOT EXISTS idx_evidence_dispute ON dispute_evidence(dispute_id, id);
+CREATE INDEX IF NOT EXISTS idx_reviews_seller ON seller_reviews(seller_id, created_at);
+CREATE INDEX IF NOT EXISTS idx_mktx_order ON marketplace_transactions(order_id, id);
+CREATE INDEX IF NOT EXISTS idx_market_audit ON marketplace_audit(entity_type, entity_id, id);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_earnings_kind_ref
+    ON seller_earnings(kind, reference) WHERE reference IS NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_mktx_kind_ref
+    ON marketplace_transactions(kind, reference) WHERE reference IS NOT NULL;
 CREATE INDEX IF NOT EXISTS idx_items_order   ON order_items(order_id);
 CREATE INDEX IF NOT EXISTS idx_items_prod    ON order_items(product_id);
 CREATE INDEX IF NOT EXISTS idx_codes_order   ON order_codes(order_id);
@@ -410,9 +619,28 @@ MIGRATIONS = {
     ],
     "products": [
         ("variants", "TEXT"),
+        ("seller_id", "INTEGER"),
+        ("status", "TEXT NOT NULL DEFAULT 'approved'"),
+        ("product_type", "TEXT NOT NULL DEFAULT 'digital'"),
+        ("delivery_type", "TEXT NOT NULL DEFAULT 'manual'"),
+        ("delivery_instructions", "TEXT"),
+        ("extra_info", "TEXT"),
+        ("stock", "INTEGER"),
+        ("rejection_reason", "TEXT"),
+        ("admin_note", "TEXT"),
+        ("submitted_at", "TEXT"),
+        ("approved_at", "TEXT"),
+    ],
+    "categories": [
+        ("commission_bps", "INTEGER"),
     ],
     "order_items": [
         ("variant", "TEXT"),
+        ("seller_id", "INTEGER"),
+        ("commission_bps", "INTEGER"),
+        ("commission_cents", "INTEGER"),
+        ("seller_net_cents", "INTEGER"),
+        ("delivery_type", "TEXT"),
     ],
     "order_codes": [
         ("variant", "TEXT"),
@@ -428,6 +656,24 @@ MIGRATIONS = {
         ("delivered_at", "TEXT"),
         ("emailed_at", "TEXT"),
         ("last_checked", "INTEGER"),
+        ("seller_id", "INTEGER"),
+        ("market_status", "TEXT"),
+        ("subtotal_cents", "INTEGER"),
+        ("commission_bps", "INTEGER"),
+        ("commission_cents", "INTEGER"),
+        ("seller_net_cents", "INTEGER"),
+        ("market_ref", "TEXT"),
+        ("delivery_notes", "TEXT"),
+        ("delivery_content", "TEXT"),
+        ("buyer_confirmed_at", "TEXT"),
+        ("completed_at", "TEXT"),
+        ("release_at", "INTEGER"),
+        ("earnings_released_at", "TEXT"),
+        ("refunded_cents", "INTEGER NOT NULL DEFAULT 0"),
+    ],
+    "withdrawals": [
+        ("source", "TEXT NOT NULL DEFAULT 'wallet'"),
+        ("seller_id", "INTEGER"),
     ],
     "topups": [
         ("proof", "TEXT"),
@@ -466,6 +712,28 @@ DEFAULT_SETTINGS = {
     "notify_withdrawal_request": "1",
     "notify_withdrawal_decision": "1",
     "notify_new_message": "1",
+    # ---- marketplace
+    "marketplace_enabled": "1",
+    "marketplace_commission_bps": "1000",
+    "marketplace_min_commission_cents": "0",
+    "marketplace_max_commission_cents": "0",
+    "marketplace_promo_bps": "0",
+    "marketplace_promo_until": "",
+    "marketplace_release_days": "3",
+    "marketplace_payout_min_cents": "500",
+    "marketplace_auto_approve_products": "0",
+    "marketplace_upload_max_kb": "5120",
+    "marketplace_allowed_ext": "png,jpg,jpeg,webp,gif,pdf,zip,txt,doc,docx",
+    "marketplace_max_images": "6",
+    "marketplace_terms": "Sellers must deliver what they describe. Funds stay in escrow until the buyer confirms delivery.",
+    "notify_market_application": "1",
+    "notify_market_seller": "1",
+    "notify_market_product": "1",
+    "notify_market_order": "1",
+    "notify_market_complete": "1",
+    "notify_market_withdrawal": "1",
+    "notify_market_dispute": "1",
+    "notify_market_refund": "1",
     # ---- security
     "reset_token_hours": "24",
 }
@@ -568,6 +836,18 @@ def _migrate(con):
         for name, kind in columns:
             if name not in existing:
                 con.execute(f"ALTER TABLE {table} ADD COLUMN {name} {kind}")
+    # Indexes that depend on freshly migrated marketplace columns must be
+    # created after ALTER TABLE, not inside SCHEMA.
+    con.execute(
+        "CREATE INDEX IF NOT EXISTS idx_orders_market ON orders(market_status, seller_id)"
+    )
+    con.execute(
+        "CREATE INDEX IF NOT EXISTS idx_product_seller ON products(seller_id, status)"
+    )
+    con.execute(
+        "CREATE UNIQUE INDEX IF NOT EXISTS uq_orders_market_ref "
+        "ON orders(market_ref) WHERE market_ref IS NOT NULL"
+    )
     # Provider identities must never belong to two shop accounts. The partial
     # indexes ignore NULLs, so existing customers are untouched.
     con.execute(

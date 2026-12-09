@@ -1,8 +1,11 @@
 # Kudsi Shop — digital store with accounts, messaging and crypto payments
 
-> **Live site:** <https://90dsi.pythonanywhere.com> — free PythonAnywhere hosting,
-> deployed from this repository. See [deploy/pythonanywhere](deploy/pythonanywhere/README.md)
-> for the deployment guide and the free-tier limits.
+> **Live site:** <https://90dsi.pythonanywhere.com/> — free PythonAnywhere
+> hosting, deployed from this repository. The site root is a chooser: take the
+> shop at <https://90dsi.pythonanywhere.com/shop/> or play **DEADCODE** at
+> <https://90dsi.pythonanywhere.com/play/>, a separate typing game in
+> [`deadcode/`](deadcode/README.md). See [deploy/pythonanywhere](deploy/pythonanywhere/README.md)
+> for the combined deployment guide and the free-tier limits.
 
 A complete shop for game cards, gift cards and subscriptions:
 
@@ -118,6 +121,51 @@ one. The shop starts with the categories it already had (`Game Cards`, `Gift Car
 - Empty categories are hidden from customers but stay available in the admin dropdown.
 - Changing a product's category changes where it appears in the storefront filters and
   on its card (`GAME CARDS`, `XBOX`, …).
+
+## 2d. Marketplace, sellers and escrow
+
+The shop now includes a multi-vendor marketplace layered onto the existing accounts,
+wallet and admin console. Nothing about the original storefront changed: the new pages
+are `/marketplace.html`, `/product.html`, `/seller-apply.html`, `/purchases.html`,
+`/seller.html` and the public seller store at `/seller-store.html`.
+
+- **Seller applications** — customers apply at `/seller-apply.html` with Discord/Telegram,
+  what they sell, a business description and optional portfolio/files. Admin reviews,
+  requests more information, approves or rejects. Approval creates the seller profile and
+  unlocks the seller dashboard; rejection leaves the customer account untouched.
+- **Seller dashboard** — Overview, My Products, Add Product, Orders, Earnings,
+  Withdrawals, Analytics and Profile. Sellers can only manage their own listings and
+  orders; every permission is enforced on the server.
+- **Product approval** — listings start as Draft or Pending Approval and are only public
+  after admin approval. Editing an approved listing sends it back for review. Admin can
+  approve, reject, request changes, edit, suspend, restore or remove any listing.
+- **Commission engine** — configure a global percentage, minimum/maximum, category and
+  per-seller overrides, and optional promotions. The rate used is snapshotted on each
+  order, so later rate changes never rewrite past sales.
+- **Escrow and earnings** — buyer funds are reserved on purchase and held until the
+  seller delivers and the buyer confirms (or the release period expires). Seller earnings
+  move from pending to available; disputed funds can never be released automatically.
+- **Withdrawals** — sellers request payouts from available earnings only. Admin approves
+  or rejects them; a rejected payout returns the amount to available earnings.
+- **Disputes** — buyers open a case with evidence, sellers respond, and admin resolves by
+  releasing, refunding, partially refunding or requesting more information. Every action
+  is written to the marketplace audit trail.
+- **Reviews** — only verified buyers with completed orders can review, once per order.
+  Ratings appear on listings and seller stores; admin can hide or delete reviews.
+- **Notifications** — marketplace events use the existing Discord/Telegram notification
+  system (`market_application`, `market_seller`, `market_product`, `market_order`,
+  `market_complete`, `market_withdrawal`, `market_dispute`, `market_refund`).
+
+Marketplace settings live in **Admin → Marketplace** (overview, applications, sellers,
+listings, orders, disputes, reviews, commission/payout settings and the transaction
+ledger). Financial writes are integer-cent, append-only and transactional; buyer wallet
+balances and seller earnings are separate ledgers.
+
+Run the marketplace test suite (uses a throwaway data directory):
+
+```powershell
+python -m unittest tests.test_marketplace -v
+```
 
 ## 3. Payment methods (admin → Payments)
 
@@ -406,15 +454,23 @@ Step-by-step guide: **[deploy/pythonanywhere/README.md](deploy/pythonanywhere/RE
 — a free `<username>.pythonanywhere.com` URL that keeps running when your PC is off,
 with SQLite stored outside the code directory so it survives redeploys.
 
-This project is already deployed at <https://90dsi.pythonanywhere.com>. On that host:
+This project is already deployed at <https://90dsi.pythonanywhere.com/>. On that host:
 
+- The site root is a chooser page (`deploy/pythonanywhere/landing.html`): the shop
+  is at `/shop/` and DEADCODE is at `/play/`. DEADCODE's build lives in
+  `~/deadcode-root`; the front door is `deploy/pythonanywhere/subpath.py`.
 - `store.db` lives in `~/kudsi-data` (outside the repo), uploaded from `data/store.db`.
 - `.env` holds `SECRET_KEY`, `PUBLIC_BASE_URL`, `COOKIE_SECURE=1`, `TRUST_PROXY=1`,
   `DISABLE_PAYMENT_WATCHER=1`, `PAYMENTS_ALLOW_SANDBOX=0`.
+- Shop CSS/JS/icons are served from `~/shop-assets` through `/shop/assets/`,
+  `/shop/css/` and `/shop/js/`; the DEADCODE build is served from
+  `~/deadcode-root` through `/assets/`.
 - CoinGecko and `blockstream.info` are reachable, but **`litecoinspace.org` is not**, so
   LTC has automatic verification off and a manual rate; BTC stays automatic.
 - To update: `git push` locally, then in a PythonAnywhere Bash console
-  `cd ~/kudsi-shop && git pull --ff-only`, then **Reload** on the Web tab.
+  `cd ~/kudsi-shop && git pull --ff-only`, rebuild `~/shop-assets` if CSS/JS changed,
+  then **Reload** on the Web tab. DEADCODE deploys separately with
+  `deadcode/scripts/deploy-pythonanywhere.ps1`.
 - Free accounts pause web apps that go 3 months without a visit — open the site now and
   then to keep it alive.
 
@@ -441,6 +497,15 @@ don't run two copies of the app against one database.
   $env:NEXUSKEYS_DATA_DIR="C:\temp\nexus-test"
   python app.py
   ```
+
+## Sister app: KudsiHost (client website hosting)
+
+The `kudsihost/` folder is a **separate Flask app** that turns a domain into a hosting
+platform: each client gets `client.yourdomain.com`, a ZIP upload / file editor, a storage
+quota, an optional login and optional custom domains. It has its own database, templates
+and deployment files, and does not import anything from the shop. See
+[kudsihost/README.md](kudsihost/README.md) for requirements, DNS and the Cloudflare Tunnel
+(or VPS/Caddy) setup.
 
 ## Legal reminders
 

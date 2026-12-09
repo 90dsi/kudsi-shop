@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ path }} — {{ bot.name }}{% endblock %}
+{% block content %}
+<section class="head">
+  <div>
+    <span class="eyebrow">{{ bot.name }}</span>
+    <h1 class="mono path">{{ path }}</h1>
+    <p class="muted">{{ size_human }}</p>
+  </div>
+  <div class="row">
+    <a class="btn btn-sm" href="{{ url_for('hosting.download_file', bot_id=bot.id, path=path) }}">download</a>
+    <a class="btn btn-sm" href="{{ url_for('hosting.bot_detail', bot_id=bot.id) }}">back</a>
+  </div>
+</section>
+
+<div class="card pad">
+  {% if binary %}
+    <p class="muted">This is a binary file. Download it to inspect it.</p>
+  {% else %}
+    <pre class="code">{{ content }}</pre>
+  {% endif %}
+</div>
+{% endblock %}

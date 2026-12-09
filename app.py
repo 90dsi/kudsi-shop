@@ -21,7 +21,9 @@ from werkzeug.middleware.proxy_fix import ProxyFix
 import auth
 import crypto
 import delivery
+import hosting
 import mailer
+import marketplace
 import notify
 import payments
 import payqr
@@ -86,13 +88,15 @@ app.config.update(
     SESSION_COOKIE_SAMESITE="Lax",
     SESSION_COOKIE_SECURE=os.environ.get("COOKIE_SECURE", "0") == "1",
     PERMANENT_SESSION_LIFETIME=timedelta(days=14),
-    MAX_CONTENT_LENGTH=4 * 1024 * 1024,
+    MAX_CONTENT_LENGTH=21 * 1024 * 1024,
 )
 
 if os.environ.get("TRUST_PROXY", "0") == "1":
     app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 
 init_db()
+app.register_blueprint(marketplace.bp)
+app.register_blueprint(hosting.bp)
 
 
 def base_url() -> str:
@@ -1495,7 +1499,9 @@ def config():
 
 @app.get("/api/products")
 def products():
-    rows = fetch_all("SELECT * FROM products WHERE active = 1 ORDER BY sort_order, name")
+    rows = fetch_all(
+        "SELECT * FROM products WHERE active = 1 AND seller_id IS NULL ORDER BY sort_order, name"
+    )
     return jsonify(products=[product_json(r) for r in rows])
 
 
@@ -1505,7 +1511,8 @@ def categories():
     rows = fetch_all(
         """SELECT c.name, c.sort_order,
                   (SELECT COUNT(*) FROM products p
-                    WHERE p.category = c.name COLLATE NOCASE AND p.active = 1) AS product_count
+                    WHERE p.category = c.name COLLATE NOCASE AND p.active = 1
+                      AND p.seller_id IS NULL) AS product_count
            FROM categories c
            ORDER BY c.sort_order, c.name"""
     )
@@ -1523,7 +1530,9 @@ def categories():
 
 @app.get("/api/products/<product_id>")
 def product(product_id):
-    row = fetch_one("SELECT * FROM products WHERE id = ? AND active = 1", (product_id,))
+    row = fetch_one(
+        "SELECT * FROM products WHERE id = ? AND active = 1 AND seller_id IS NULL", (product_id,)
+    )
     if not row:
         return err("Product not found.", 404)
     return jsonify(product=product_json(row))
@@ -1567,7 +1576,8 @@ def create_order():
     pids = tuple({pid for pid, _ in wanted})
     placeholders = ",".join("?" * len(pids))
     rows = fetch_all(
-        f"SELECT * FROM products WHERE active = 1 AND id IN ({placeholders})", pids
+        f"SELECT * FROM products WHERE active = 1 AND seller_id IS NULL AND id IN ({placeholders})",
+        pids,
     )
     if not rows:
         return err("Those products are no longer available.")
@@ -2513,19 +2523,22 @@ def admin_update_withdrawal(withdrawal_id):
 
     amount = wallet.fmt(withdrawal["amountCents"])
     label = withdrawal["status"]
+    is_seller = withdrawal.get("source") == "seller"
     notify.customer_notify(
         withdrawal["userId"],
         "withdrawal",
-        f"Withdrawal {label}",
-        f"Your {amount} withdrawal via {withdrawal['methodLabel']} is now {label}."
+        f"{'Seller payout' if is_seller else 'Withdrawal'} {label}",
+        f"Your {amount} {'seller payout' if is_seller else 'withdrawal'} via "
+        f"{withdrawal['methodLabel']} is now {label}."
         + (f" Note: {note}" if note else ""),
         withdrawal["id"],
     )
     notify.emit(
-        "withdrawal_decision",
-        f"Withdrawal {label}",
+        "market_withdrawal" if is_seller else "withdrawal_decision",
+        f"{'Seller payout' if is_seller else 'Withdrawal'} {label}",
         [
-            f"Customer: {withdrawal['customer'] or withdrawal['email']} (ID {withdrawal['userId']})",
+            f"{'Seller' if is_seller else 'Customer'}: "
+            f"{withdrawal['customer'] or withdrawal['email']} (ID {withdrawal['userId']})",
             f"Amount: {amount}",
             f"Method: {withdrawal['methodLabel']}",
             f"Reference: {withdrawal['id']}",
@@ -3182,7 +3195,9 @@ def admin_delete_category(name):
 @app.get("/api/admin/products")
 @auth.admin_required
 def admin_products():
-    rows = fetch_all("SELECT * FROM products ORDER BY sort_order, name")
+    rows = fetch_all(
+        "SELECT * FROM products WHERE seller_id IS NULL ORDER BY sort_order, name"
+    )
     return jsonify(products=[product_json(r) for r in rows])
 
 
@@ -3253,6 +3268,8 @@ def admin_update_product(product_id):
     row = fetch_one("SELECT * FROM products WHERE id = ?", (product_id,))
     if not row:
         return err("Product not found.", 404)
+    if row.get("seller_id"):
+        return err("Seller listings are managed from Marketplace → Listings.", 400)
     data = body()
 
     updates: dict[str, object] = {}
@@ -3331,6 +3348,9 @@ def admin_update_product(product_id):
 @app.delete("/api/admin/products/<product_id>")
 @auth.admin_required
 def admin_delete_product(product_id):
+    row = fetch_one("SELECT seller_id FROM products WHERE id = ?", (product_id,))
+    if row and row["seller_id"]:
+        return err("Seller listings are managed from Marketplace → Listings.", 400)
     execute("UPDATE products SET active = 0 WHERE id = ?", (product_id,))
     return jsonify(ok=True)
 

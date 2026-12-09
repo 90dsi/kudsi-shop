@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="/css/ui.css?v=9" />
   <link rel="stylesheet" href="/css/social.css?v=3" />
   <link rel="stylesheet" href="/css/theme.css?v=4" />
+  <link rel="stylesheet" href="/css/market.css?v=1" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="icon" href="/favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -65,6 +66,46 @@
         <button class="tab side-link" role="tab" data-tab="categories" aria-selected="false">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
           <span>Categories</span>
+        </button>
+        <span class="side-label">Marketplace</span>
+        <button class="tab side-link" role="tab" data-tab="market-overview" aria-selected="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9h18l-1.5 11h-15L3 9Z"/><path d="M8 9a4 4 0 0 1 8 0"/></svg>
+          <span>Marketplace</span>
+        </button>
+        <button class="tab side-link" role="tab" data-tab="applications" aria-selected="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16v16H4z"/><path d="M8 8h8M8 12h8M8 16h4"/></svg>
+          <span>Applications</span>
+          <span class="badge-count" id="appBadge" hidden>0</span>
+        </button>
+        <button class="tab side-link" role="tab" data-tab="sellers" aria-selected="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.4"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 5.2a3.4 3.4 0 0 1 0 6.6M18 20a6.4 6.4 0 0 0-2-4.6"/></svg>
+          <span>Sellers</span>
+        </button>
+        <button class="tab side-link" role="tab" data-tab="listings" aria-selected="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 8 9-5 9 5-9 5-9-5Z"/><path d="m3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>
+          <span>Listings</span>
+          <span class="badge-count" id="listingBadge" hidden>0</span>
+        </button>
+        <button class="tab side-link" role="tab" data-tab="market-orders" aria-selected="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2h9l4 4v16H6z"/><path d="M9 11h6M9 15h6M9 7h3"/></svg>
+          <span>Market orders</span>
+        </button>
+        <button class="tab side-link" role="tab" data-tab="disputes" aria-selected="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6l-8-3Z"/><path d="M12 8v4M12 16h.01"/></svg>
+          <span>Disputes</span>
+          <span class="badge-count" id="disputeBadge" hidden>0</span>
+        </button>
+        <button class="tab side-link" role="tab" data-tab="market-settings" aria-selected="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 9 4.6h.1A1.7 1.7 0 0 0 10 3.1V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>
+          <span>Commission</span>
+        </button>
+        <button class="tab side-link" role="tab" data-tab="reviews" aria-selected="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 3 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9L12 3Z"/></svg>
+          <span>Reviews</span>
+        </button>
+        <button class="tab side-link" role="tab" data-tab="market-transactions" aria-selected="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="18" cy="18" r="3"/></svg>
+          <span>Ledger</span>
         </button>
         <span class="side-label">Configuration</span>
         <button class="tab side-link" role="tab" data-tab="payments" aria-selected="false">
@@ -741,6 +782,240 @@
             <p class="empty-row">Loading emails…</p>
           </div>
         </section>
+
+        <!-- ========================== MARKET OVERVIEW ========================== -->
+        <section id="panel-market-overview" hidden>
+          <div class="mkt-metrics" id="maOverviewMetrics"></div>
+          <div class="mkt-split mkt-mt2">
+            <div class="mkt-panel">
+              <div class="mkt-panel-head">
+                <h2>Recent market orders</h2>
+                <button class="btn btn-ghost btn-sm" type="button" data-ma-goto="market-orders">View all</button>
+              </div>
+              <div id="maRecentOrders"></div>
+            </div>
+            <div class="mkt-panel">
+              <div class="mkt-panel-head">
+                <h2>Latest applications</h2>
+                <button class="btn btn-ghost btn-sm" type="button" data-ma-goto="applications">Review</button>
+              </div>
+              <div id="maRecentApplications"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================== APPLICATIONS ========================== -->
+        <section id="panel-applications" hidden>
+          <div class="toolbar">
+            <label class="search">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+              <input type="search" id="maAppSearch" placeholder="Search applicant, email or application ID…" aria-label="Search applications" />
+            </label>
+            <span class="spacer"></span>
+            <span class="small muted" id="maAppCount"></span>
+          </div>
+          <div class="pill-tabs" id="maAppTabs" role="tablist" style="margin-bottom:1rem">
+            <button class="pill-tab" role="tab" data-appstatus="" aria-selected="true">All</button>
+            <button class="pill-tab" role="tab" data-appstatus="pending" aria-selected="false">Pending</button>
+            <button class="pill-tab" role="tab" data-appstatus="under_review" aria-selected="false">Under review</button>
+            <button class="pill-tab" role="tab" data-appstatus="more_info" aria-selected="false">More info</button>
+            <button class="pill-tab" role="tab" data-appstatus="approved" aria-selected="false">Approved</button>
+            <button class="pill-tab" role="tab" data-appstatus="rejected" aria-selected="false">Rejected</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Application</th><th>Applicant</th><th class="hide-sm">Wants to sell</th><th>Status</th><th class="hide-md">Submitted</th><th></th></tr></thead>
+              <tbody id="maApplicationsBody"><tr><td colspan="6"><div class="skeleton skeleton-row"></div></td></tr></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ========================== SELLERS ========================== -->
+        <section id="panel-sellers" hidden>
+          <div class="toolbar">
+            <label class="search">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+              <input type="search" id="maSellerSearch" placeholder="Search seller, email or store name…" aria-label="Search sellers" />
+            </label>
+            <span class="spacer"></span>
+            <span class="small muted" id="maSellerCount"></span>
+          </div>
+          <div class="pill-tabs" id="maSellerTabs" role="tablist" style="margin-bottom:1rem">
+            <button class="pill-tab" role="tab" data-sstatus="" aria-selected="true">All</button>
+            <button class="pill-tab" role="tab" data-sstatus="active" aria-selected="false">Active</button>
+            <button class="pill-tab" role="tab" data-sstatus="suspended" aria-selected="false">Suspended</button>
+            <button class="pill-tab" role="tab" data-sstatus="revoked" aria-selected="false">Revoked</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Seller</th><th class="hide-sm">Email</th><th class="num hide-md">Products</th><th class="num hide-md">Sales</th><th class="num">Available</th><th>Status</th><th></th></tr></thead>
+              <tbody id="maSellersBody"><tr><td colspan="7"><div class="skeleton skeleton-row"></div></td></tr></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ========================== LISTINGS ========================== -->
+        <section id="panel-listings" hidden>
+          <div class="toolbar">
+            <label class="search">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+              <input type="search" id="maListingSearch" placeholder="Search listing, seller or product ID…" aria-label="Search listings" />
+            </label>
+            <span class="spacer"></span>
+            <span class="small muted" id="maListingCount"></span>
+          </div>
+          <div class="pill-tabs" id="maListingTabs" role="tablist" style="margin-bottom:1rem">
+            <button class="pill-tab" role="tab" data-pstatus="" aria-selected="true">All</button>
+            <button class="pill-tab" role="tab" data-pstatus="pending" aria-selected="false">Pending</button>
+            <button class="pill-tab" role="tab" data-pstatus="approved" aria-selected="false">Approved</button>
+            <button class="pill-tab" role="tab" data-pstatus="rejected" aria-selected="false">Rejected</button>
+            <button class="pill-tab" role="tab" data-pstatus="suspended" aria-selected="false">Suspended</button>
+            <button class="pill-tab" role="tab" data-pstatus="draft" aria-selected="false">Draft</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Listing</th><th class="hide-sm">Seller</th><th class="num">Price</th><th class="num hide-md">Stock</th><th>Status</th><th class="hide-md">Submitted</th><th></th></tr></thead>
+              <tbody id="maListingsBody"><tr><td colspan="7"><div class="skeleton skeleton-row"></div></td></tr></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ========================== MARKET ORDERS ========================== -->
+        <section id="panel-market-orders" hidden>
+          <div class="toolbar">
+            <label class="search">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+              <input type="search" id="maOrderSearch" placeholder="Search order ID, buyer or email…" aria-label="Search market orders" />
+            </label>
+            <span class="spacer"></span>
+            <span class="small muted" id="maOrderCount"></span>
+          </div>
+          <div class="pill-tabs" id="maOrderTabs" role="tablist" style="margin-bottom:1rem">
+            <button class="pill-tab" role="tab" data-ostatus="" aria-selected="true">All</button>
+            <button class="pill-tab" role="tab" data-ostatus="awaiting_delivery" aria-selected="false">Awaiting delivery</button>
+            <button class="pill-tab" role="tab" data-ostatus="delivered" aria-selected="false">Delivered</button>
+            <button class="pill-tab" role="tab" data-ostatus="completed" aria-selected="false">Completed</button>
+            <button class="pill-tab" role="tab" data-ostatus="disputed" aria-selected="false">Disputed</button>
+            <button class="pill-tab" role="tab" data-ostatus="refunded" aria-selected="false">Refunded</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Order</th><th class="hide-sm">Buyer</th><th class="hide-md">Seller</th><th class="num">Total</th><th class="num hide-md">Commission</th><th>Status</th><th class="hide-md">Placed</th><th></th></tr></thead>
+              <tbody id="maOrdersBody"><tr><td colspan="8"><div class="skeleton skeleton-row"></div></td></tr></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ========================== DISPUTES ========================== -->
+        <section id="panel-disputes" hidden>
+          <div class="pill-tabs" id="maDisputeTabs" role="tablist" style="margin-bottom:1rem">
+            <button class="pill-tab" role="tab" data-dstatus="" aria-selected="true">All</button>
+            <button class="pill-tab" role="tab" data-dstatus="open" aria-selected="false">Open</button>
+            <button class="pill-tab" role="tab" data-dstatus="seller_response" aria-selected="false">Seller responded</button>
+            <button class="pill-tab" role="tab" data-dstatus="more_info" aria-selected="false">More info</button>
+            <button class="pill-tab" role="tab" data-dstatus="resolved_released" aria-selected="false">Released</button>
+            <button class="pill-tab" role="tab" data-dstatus="resolved_refunded" aria-selected="false">Refunded</button>
+          </div>
+          <div id="maDisputesBody"><div class="mkt-skel" style="height:120px"></div></div>
+        </section>
+
+        <!-- ========================== COMMISSION / SETTINGS ========================== -->
+        <section id="panel-market-settings" hidden>
+          <form class="order-card" id="maSettingsForm">
+            <h2 style="font-size:1.05rem;margin-bottom:0.35rem">Commission & escrow</h2>
+            <p class="small muted" style="margin-bottom:1rem">Changes only affect future orders. Past transactions keep the rate they were charged.</p>
+            <div class="mkt-form">
+              <div class="two">
+                <div><label for="maGlobalPercent">Global commission (%)</label><input id="maGlobalPercent" type="number" min="0" max="95" step="0.01" /></div>
+                <div><label for="maPromoPercent">Promotional rate (%) <span class="mkt-muted">(optional)</span></label><input id="maPromoPercent" type="number" min="0" max="95" step="0.01" /></div>
+              </div>
+              <div class="two">
+                <div><label for="maPromoUntil">Promotion ends</label><input id="maPromoUntil" type="date" /></div>
+                <div><label for="maReleaseDays">Escrow release period (days)</label><input id="maReleaseDays" type="number" min="0" max="90" step="1" /></div>
+              </div>
+              <div class="two">
+                <div><label for="maMinCommission">Minimum commission (<span class="ma-symbol">$</span>)</label><input id="maMinCommission" type="number" min="0" step="0.01" /></div>
+                <div><label for="maMaxCommission">Maximum commission (<span class="ma-symbol">$</span>)</label><input id="maMaxCommission" type="number" min="0" step="0.01" /></div>
+              </div>
+              <div class="two">
+                <div><label for="maPayoutMin">Minimum seller payout (<span class="ma-symbol">$</span>)</label><input id="maPayoutMin" type="number" min="0" step="0.01" /></div>
+                <div><label for="maUploadMaxKb">Upload limit (KB)</label><input id="maUploadMaxKb" type="number" min="64" max="20480" step="1" /></div>
+              </div>
+              <div>
+                <label for="maAllowedExt">Allowed upload formats</label>
+                <input id="maAllowedExt" placeholder="png, jpg, jpeg, gif, webp, pdf" />
+                <div class="help">Comma-separated extensions. Dangerous formats are always blocked.</div>
+              </div>
+              <div>
+                <label for="maTerms">Marketplace terms shown to sellers</label>
+                <textarea id="maTerms" maxlength="2000"></textarea>
+              </div>
+              <label class="mkt-check"><input type="checkbox" id="maEnabled" /><span>Marketplace enabled</span></label>
+              <label class="mkt-check"><input type="checkbox" id="maAutoApprove" /><span>Auto-approve new listings (still admin-manageable)</span></label>
+              <div class="actions" style="justify-content:flex-end">
+                <span class="small muted" id="maSettingsSaved" style="margin-right:auto"></span>
+                <button class="btn btn-primary" type="submit" id="maSaveSettings">Save settings</button>
+              </div>
+            </div>
+          </form>
+
+          <div class="mkt-split">
+            <div class="mkt-panel">
+              <div class="mkt-panel-head"><h2>Category rates</h2><span class="small muted">blank = global</span></div>
+              <div class="mkt-scroll-x"><table class="data-table"><thead><tr><th>Category</th><th class="num">Commission %</th><th></th></tr></thead><tbody id="maCategoryRates"></tbody></table></div>
+            </div>
+            <div class="mkt-panel">
+              <div class="mkt-panel-head"><h2>Seller rates</h2><span class="small muted">blank = category/global</span></div>
+              <div class="mkt-scroll-x"><table class="data-table"><thead><tr><th>Seller</th><th class="num">Commission %</th><th></th></tr></thead><tbody id="maSellerRates"></tbody></table></div>
+            </div>
+          </div>
+
+          <div class="mkt-panel mkt-mt2">
+            <h2>Notifications</h2>
+            <div id="maNotificationToggles" class="mkt-form" style="margin-top:0.6rem"></div>
+          </div>
+        </section>
+
+        <!-- ========================== REVIEWS ========================== -->
+        <section id="panel-reviews" hidden>
+          <div class="pill-tabs" id="maReviewTabs" role="tablist" style="margin-bottom:1rem">
+            <button class="pill-tab" role="tab" data-rstatus="" aria-selected="true">All</button>
+            <button class="pill-tab" role="tab" data-rstatus="visible" aria-selected="false">Visible</button>
+            <button class="pill-tab" role="tab" data-rstatus="hidden" aria-selected="false">Hidden</button>
+          </div>
+          <div id="maReviewsBody"><div class="mkt-skel" style="height:100px"></div></div>
+        </section>
+
+        <!-- ========================== LEDGER ========================== -->
+        <section id="panel-market-transactions" hidden>
+          <div class="toolbar">
+            <label class="search">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+              <input type="search" id="maLedgerSearch" placeholder="Search order ID, reference or note…" aria-label="Search ledger" />
+            </label>
+            <select id="maLedgerKind" aria-label="Filter by kind">
+              <option value="">All activity</option>
+              <option value="purchase_hold">Purchase hold</option>
+              <option value="escrow_release">Escrow release</option>
+              <option value="commission">Commission</option>
+              <option value="delivery">Delivery</option>
+              <option value="buyer_confirmation">Buyer confirmation</option>
+              <option value="dispute_open">Dispute opened</option>
+              <option value="dispute_release">Dispute release</option>
+              <option value="buyer_refund">Buyer refund</option>
+              <option value="admin_refund">Admin refund</option>
+              <option value="seller_withdrawal_hold">Seller withdrawal</option>
+            </select>
+            <span class="spacer"></span>
+            <span class="small muted" id="maLedgerCount"></span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Date</th><th>Activity</th><th>Order</th><th class="num">Amount</th><th class="hide-sm">Reference</th><th>Status</th></tr></thead>
+              <tbody id="maLedgerBody"><tr><td colspan="6"><div class="skeleton skeleton-row"></div></td></tr></tbody>
+            </table>
+          </div>
+        </section>
       </div>
     </div>
   </div>
@@ -781,7 +1056,9 @@
 
   <script src="/js/api.js?v=15"></script>
   <script src="/js/chart.js"></script>
-  <script src="/js/admin.js?v=13"></script>
-  <script src="/js/admin-wallet.js?v=13"></script>
+  <script src="/js/admin.js?v=14"></script>
+  <script src="/js/admin-wallet.js?v=14"></script>
+  <script src="/js/market.js?v=1"></script>
+  <script src="/js/admin-market.js?v=1"></script>
 </body>
 </html>

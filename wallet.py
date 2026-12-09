@@ -416,6 +416,8 @@ def withdrawal_json(row: dict) -> dict:
         "methodLabel": row.get("method_label") or row["method"],
         "details": row["details"],
         "status": row["status"],
+        "source": row["source"] if "source" in row.keys() else "wallet",
+        "sellerId": row["seller_id"] if "seller_id" in row.keys() else None,
         "adminNote": row["admin_note"],
         "createdAt": row["created_at"],
         "updatedAt": row["updated_at"],
@@ -544,6 +546,7 @@ def set_withdrawal_status(
         row = con.execute("SELECT * FROM withdrawals WHERE id = ?", (withdrawal_id,)).fetchone()
         if not row:
             raise WalletError("Withdrawal not found.")
+        is_seller = "source" in row.keys() and row["source"] == "seller"
         current = row["status"]
         if current == status:
             return withdrawal_json(
@@ -571,23 +574,49 @@ def set_withdrawal_status(
         if cur.rowcount == 0:
             raise WalletError("This withdrawal was just updated by someone else.")
 
-        # Keep the ledger entry in sync so the customer sees the real state.
-        con.execute(
-            "UPDATE wallet_transactions SET status = ? WHERE kind = 'withdrawal' AND reference = ?",
-            (status, withdrawal_id),
-        )
+        # Keep the customer ledger entry in sync so the customer sees the real
+        # state. Seller payouts live in the separate seller_earnings ledger and
+        # must never move customer wallet money.
+        if not is_seller:
+            con.execute(
+                "UPDATE wallet_transactions SET status = ? WHERE kind = 'withdrawal' AND reference = ?",
+                (status, withdrawal_id),
+            )
 
         if status == "rejected":
-            record(
-                con,
-                row["user_id"],
-                "withdrawal_refund",
-                "credit",
-                int(row["amount_cents"]),
-                reference=withdrawal_id,
-                note=note or "Withdrawal rejected — funds returned",
-            )
+            if is_seller:
+                _seller_ledger(
+                    con, row["seller_id"], "withdrawal_refund",
+                    available_delta=int(row["amount_cents"]),
+                    reference=withdrawal_id,
+                    note=note or "Seller payout rejected — funds returned",
+                )
+                _seller_market_tx(
+                    con, "seller_withdrawal_refund", row["seller_id"],
+                    int(row["amount_cents"]), withdrawal_id,
+                    note or "Seller payout rejected — funds returned",
+                )
+            else:
+                record(
+                    con,
+                    row["user_id"],
+                    "withdrawal_refund",
+                    "credit",
+                    int(row["amount_cents"]),
+                    reference=withdrawal_id,
+                    note=note or "Withdrawal rejected — funds returned",
+                )
         if status == "completed":
+            if is_seller:
+                _seller_ledger(
+                    con, row["seller_id"], "withdrawal_paid",
+                    reference=withdrawal_id, note=note or "Seller payout completed",
+                )
+                _seller_market_tx(
+                    con, "seller_withdrawal_paid", row["seller_id"],
+                    int(row["amount_cents"]), withdrawal_id,
+                    note or "Seller payout completed",
+                )
             con.execute(
                 "UPDATE users SET withdrawn_cents = withdrawn_cents + ? WHERE id = ?",
                 (int(row["amount_cents"]), row["user_id"]),
@@ -600,6 +629,58 @@ def set_withdrawal_status(
                FROM withdrawals w JOIN users u ON u.id = w.user_id WHERE w.id = ?""",
             (withdrawal_id,),
         )
+    )
+
+
+def _seller_ledger(
+    con, seller_id: int, kind: str, *, pending_delta: int = 0,
+    available_delta: int = 0, reference: str | None = None, note: str | None = None,
+):
+    """Append one seller balance movement. Mirrors marketplace._append_earning."""
+    if reference:
+        seen = con.execute(
+            "SELECT id FROM seller_earnings WHERE kind = ? AND reference = ?",
+            (kind, reference),
+        ).fetchone()
+        if seen:
+            return
+    row = con.execute(
+        "SELECT COALESCE(SUM(pending_delta_cents), 0) AS pending, "
+        "COALESCE(SUM(available_delta_cents), 0) AS available "
+        "FROM seller_earnings WHERE seller_id = ?",
+        (seller_id,),
+    ).fetchone()
+    pending = int(row["pending"])
+    available = int(row["available"])
+    pending_after = pending + int(pending_delta)
+    available_after = available + int(available_delta)
+    if pending_after < 0 or available_after < 0:
+        raise WalletError("Seller balance cannot go negative.")
+    con.execute(
+        """INSERT INTO seller_earnings
+           (seller_id, kind, pending_delta_cents, available_delta_cents,
+            pending_before_cents, pending_after_cents, available_before_cents,
+            available_after_cents, reference, note)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+        (seller_id, kind, int(pending_delta), int(available_delta),
+         pending, pending_after, available, available_after, reference, (note or "")[:400] or None),
+    )
+
+
+def _seller_market_tx(con, kind: str, seller_id: int, cents: int, reference: str, note: str):
+    if reference:
+        seen = con.execute(
+            "SELECT id FROM marketplace_transactions WHERE kind = ? AND reference = ?",
+            (kind, reference),
+        ).fetchone()
+        if seen:
+            return
+    con.execute(
+        """INSERT INTO marketplace_transactions
+           (seller_id, kind, direction, amount_cents, reference, note)
+           VALUES (?, ?, ?, ?, ?, ?)""",
+        (seller_id, kind, "debit" if kind.endswith("_paid") else "credit",
+         int(cents), reference, (note or "")[:400] or None),
     )
 
 

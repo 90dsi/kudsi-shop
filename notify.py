@@ -25,6 +25,16 @@ EVENTS = {
     "withdrawal_request": "New withdrawal requests",
     "withdrawal_decision": "Withdrawal status changes",
     "new_message": "New support messages",
+    "market_application": "New seller applications",
+    "market_seller": "Seller approvals / suspensions",
+    "market_product": "Product approval / rejection",
+    "market_order": "New marketplace orders",
+    "market_complete": "Marketplace order completion",
+    "market_withdrawal": "Seller withdrawal requests / decisions",
+    "market_dispute": "Marketplace disputes",
+    "market_refund": "Marketplace refunds",
+    "host_submit": "New bot-hosting submissions",
+    "host_decision": "Bot-hosting approvals / rejections",
 }
 
 

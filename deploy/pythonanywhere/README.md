@@ -13,8 +13,72 @@ Free-tier limits to know before you start:
 | No custom domain | You get the `*.pythonanywhere.com` address only. |
 | 512 MB storage | The SQLite database and assets fit easily. |
 
-Everything is enforced by two files in this folder: `wsgi.py` (entry point) and
-`setup.sh` (one-shot bootstrap).
+Everything is enforced by three files in this folder: `wsgi.py` (entry point),
+`subpath.py` (serves the chooser at `/`, DEADCODE at `/play/` and the shop at
+`/shop/`) and `setup.sh` (one-shot bootstrap).
+
+---
+
+## 0. Combined site layout
+
+The domain root is a chooser page. It sends visitors to **Kudsi Shop** at `/shop/`,
+**DEADCODE** at `/play/` or **Kudasai Hostings** at `/host/`. DEADCODE is a
+standalone Vite game that lives in [`deadcode/`](../../deadcode). The Flask shop is
+mounted at `/shop/`, while its API, OAuth callbacks, avatars and payment webhooks
+stay at the root so existing provider configuration and cookies keep working.
+
+| URL | Served by | Source |
+| --- | --- | --- |
+| `/` | `subpath.py` | `deploy/pythonanywhere/landing.html` |
+| `/play/`, `/play/*` | `subpath.py` | `/home/<username>/deadcode-root/index.html` |
+| `/host/`, `/host/*` | Flask blueprint | `hosting/` in this repository |
+| `/favicon.svg` | `subpath.py` | `/home/<username>/deadcode-root/favicon.svg` |
+| `/assets/*` | PythonAnywhere static mapping | `/home/<username>/deadcode-root/assets/` |
+| `/shop/`, `/shop/*.html` | Flask through `subpath.py` | `public/` in this repository |
+| `/shop/assets/*` | PythonAnywhere static mapping | `/home/<username>/shop-assets/` |
+| `/shop/css/*`, `/shop/js/*` | PythonAnywhere static mapping | `/home/<username>/shop-assets/css`, `.../js` |
+| `/api/*`, `/auth/*`, `/avatars/*`, `/webhooks/*` | Flask | this repository |
+
+`subpath.py` rewrites the shop's root-absolute HTML links to `/shop/...` on the way
+out; JavaScript API calls stay at `/api/...`. Bare root shop pages
+(`/login.html`, `/dashboard.html`, `/index.html`, …) redirect into `/shop/`, and
+`/deadcode/*` redirects to `/play/`. A request for `/` that arrives from a shop page is
+sent back to `/shop/` so the shop's "back to store" and logout links behave. If
+`landing.html` is missing, `subpath.py` serves a small built-in chooser instead of
+falling back to the shop.
+
+The shop's CSS/JS/icons are uploaded separately into `~/shop-assets`. Build that
+bundle from this repository with:
+
+```bash
+python deploy/pythonanywhere/prepare_shop_assets.py ~/shop-assets
+```
+
+DEADCODE is built and uploaded with its own script (see
+[`deadcode/README.md`](../../deadcode/README.md)):
+
+```powershell
+$env:PA_API_TOKEN = "<your PythonAnywhere API token>"
+powershell -ExecutionPolicy Bypass -File deadcode\scripts\deploy-pythonanywhere.ps1
+```
+
+### Bot-hosting panel (`/host/`)
+
+**Kudasai Hostings** is a Flask blueprint in [`hosting/`](../../hosting) that shares
+the shop's accounts and sessions but keeps a **separate SQLite database** at
+`<data>/hosting/hosting.db`. It does not read or write `store.db`. Uploads live in
+`<data>/hosting/bots/<bot id>/files`.
+
+- Users sign in with their shop email/password, submit a bot, and track it in a dashboard.
+- Every upload is statically scanned before review; credential checkers, carding, combo
+  lists, miners, spam, scanners, proxies and self-bots are rejected.
+- An admin reviews the files and can approve or reject with a reason.
+- PythonAnywhere cannot run long-lived child processes, so approval queues the bot and
+  says so plainly; execution needs the standalone runner process from the Node project.
+- The browser is rate-limited: 5 pending/approved bots per account and 5 submissions per
+  30 minutes.
+
+No extra static mapping is needed — `/host/assets/host.css` is served by the blueprint.
 
 ---
 
@@ -115,11 +179,40 @@ Change anything with `nano ~/kudsi-shop/.env` (`Ctrl+O`, `Enter`, `Ctrl+X` to sa
 | **WSGI configuration file** | click it, delete everything, paste the contents of `deploy/pythonanywhere/wsgi.py`, save |
 
 The WSGI file already sets `NEXUSKEYS_DATA_DIR=/home/<username>/kudsi-data`,
-`COOKIE_SECURE`, `TRUST_PROXY` and disables the watcher, so the app finds the database
-and serves correct HTTPS links.
+`COOKIE_SECURE`, `TRUST_PROXY`, disables the watcher and points
+`DEADCODE_DIR` at `/home/<username>/deadcode-root`, so the app finds the database
+and can serve the game from `/play/`.
 
-4. Press the big green **Reload** button.
-5. Open `https://<username>.pythonanywhere.com` — the storefront should load.
+4. In the same **Web** tab add these **Static files** mappings:
+
+| URL | Directory |
+| --- | --- |
+| `/assets/` | `/home/<username>/deadcode-root/assets/` |
+| `/shop/assets/` | `/home/<username>/shop-assets/` |
+| `/shop/css/` | `/home/<username>/shop-assets/css/` |
+| `/shop/js/` | `/home/<username>/shop-assets/js/` |
+
+Remove any older `/deadcode/` mapping — it would shadow the `/deadcode/*` redirect.
+
+5. Upload the shop asset bundle and the DEADCODE build:
+
+```bash
+python ~/kudsi-shop/deploy/pythonanywhere/prepare_shop_assets.py ~/shop-assets
+```
+
+```powershell
+$env:PA_API_TOKEN = "<your PythonAnywhere API token>"
+powershell -ExecutionPolicy Bypass -File deadcode\scripts\deploy-pythonanywhere.ps1
+```
+
+The DEADCODE script builds with root-relative asset paths, uploads `index.html`,
+`favicon.svg` and `assets/*` to `/home/<username>/deadcode-root/`, and reloads the
+web app.
+
+6. Press the big green **Reload** button.
+7. Open `https://<username>.pythonanywhere.com/` — the chooser should load. The shop is
+   at `https://<username>.pythonanywhere.com/shop/` and DEADCODE is at
+   `https://<username>.pythonanywhere.com/play/`.
 
 ## 6. Verify
 
@@ -130,8 +223,13 @@ curl -s https://<username>.pythonanywhere.com/api/health
 
 Then check:
 
-- [ ] storefront loads with products
-- [ ] `https://<username>.pythonanywhere.com/login.html` shows the Telegram/Discord cards
+- [ ] `/` shows the chooser with links to `/shop/`, `/play/` and `/host/`
+- [ ] `/play/` loads DEADCODE and `/assets/*` returns 200
+- [ ] `/host/` loads the hosting panel and `/host/login` accepts a shop account
+- [ ] `/shop/` loads the storefront with products
+- [ ] `https://<username>.pythonanywhere.com/shop/login.html` shows the Telegram/Discord cards
+- [ ] `/login.html` and `/dashboard.html` redirect under `/shop/`
+- [ ] `/deadcode/*` redirects to `/play/`
 - [ ] you can log in as the admin
 - [ ] Admin → Settings saves, Admin → Withdrawals shows the current minimum
 - [ ] a test order can be created and its codes appear on the order page
@@ -151,12 +249,22 @@ Do this once after the first login:
 
 ## 8. Updating the site later
 
+For shop-only changes:
+
 ```bash
 cd ~/kudsi-shop
 git pull --ff-only
 ```
 
-Then press **Reload** on the **Web** tab. Dependency changes need:
+If CSS/JS changed, rebuild and re-upload the asset bundle, then press **Reload** on
+the **Web** tab:
+
+```bash
+python ~/kudsi-shop/deploy/pythonanywhere/prepare_shop_assets.py ~/shop-assets
+```
+
+For DEADCODE changes, run `deadcode/scripts/deploy-pythonanywhere.ps1` from your PC
+(it rebuilds, uploads and reloads). Dependency changes need:
 
 ```bash
 source ~/.virtualenvs/kudsi/bin/activate && pip install -r requirements.txt

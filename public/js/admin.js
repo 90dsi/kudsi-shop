@@ -34,6 +34,15 @@ const PANELS = [
   "payments",
   "settings",
   "emails",
+  "market-overview",
+  "applications",
+  "sellers",
+  "listings",
+  "market-orders",
+  "disputes",
+  "market-settings",
+  "reviews",
+  "market-transactions",
 ];
 
 const TAB_TITLES = {
@@ -48,6 +57,15 @@ const TAB_TITLES = {
   payments: "Payments",
   settings: "Settings",
   emails: "Email log",
+  "market-overview": "Marketplace overview",
+  applications: "Seller applications",
+  sellers: "Sellers",
+  listings: "Marketplace listings",
+  "market-orders": "Marketplace orders",
+  disputes: "Disputes",
+  "market-settings": "Commission & settings",
+  reviews: "Seller reviews",
+  "market-transactions": "Marketplace ledger",
 };
 
 /* ---------------- boot ---------------- */
@@ -246,6 +264,16 @@ function switchTab(tab, push = true) {
   if (tab === "payments") loadMethods();
   if (tab === "settings") loadSettings();
   if (tab === "emails") loadOutbox();
+
+  if (tab === "market-overview" && typeof loadMarketOverview === "function") loadMarketOverview();
+  if (tab === "applications" && typeof loadMarketApplications === "function") loadMarketApplications();
+  if (tab === "sellers" && typeof loadMarketSellers === "function") loadMarketSellers();
+  if (tab === "listings" && typeof loadMarketListings === "function") loadMarketListings();
+  if (tab === "market-orders" && typeof loadMarketOrders === "function") loadMarketOrders();
+  if (tab === "disputes" && typeof loadMarketDisputes === "function") loadMarketDisputes();
+  if (tab === "market-settings" && typeof loadMarketSettings === "function") loadMarketSettings();
+  if (tab === "reviews" && typeof loadMarketReviews === "function") loadMarketReviews();
+  if (tab === "market-transactions" && typeof loadMarketLedger === "function") loadMarketLedger();
 }
 
 function closeSidebar() {

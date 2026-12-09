@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="/js/theme.js?v=3"></script>
+  <title>Seller dashboard — Kudsi Shop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+  <link rel="stylesheet" href="/css/ui.css?v=9" />
+  <link rel="stylesheet" href="/css/theme.css?v=4" />
+  <link rel="stylesheet" href="/css/market.css?v=1" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <meta name="theme-color" content="#05070e" />
+</head>
+<body class="mkt-body">
+  <div class="app">
+    <aside class="side" id="side">
+      <a class="side-brand" href="/seller.html">
+        <span class="brand-mark">S</span>
+        <span>Seller Studio<small style="display:block;font-size:0.6rem;letter-spacing:0.16em;text-transform:uppercase;color:var(--muted)">Kudsi Shop</small></span>
+      </a>
+      <nav class="side-group" aria-label="Seller sections" style="overflow:auto;flex:1">
+        <span class="side-label">Store</span>
+        <button class="side-link" type="button" data-section="overview">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>
+          <span>Overview</span>
+        </button>
+        <button class="side-link" type="button" data-section="products">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 8 9-5 9 5-9 5-9-5Z"/><path d="m3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>
+          <span>My products</span>
+        </button>
+        <button class="side-link" type="button" data-section="product-form">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg>
+          <span>Add product</span>
+        </button>
+        <span class="side-label">Sales</span>
+        <button class="side-link" type="button" data-section="orders">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2h9l4 4v16H6z"/><path d="M9 11h6M9 15h6M9 7h3"/></svg>
+          <span>Orders</span>
+          <span class="badge-count" id="ordersBadge" hidden>0</span>
+        </button>
+        <button class="side-link" type="button" data-section="earnings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20"/><path d="M17 6.5c0-1.9-2.2-3.5-5-3.5S7 4.6 7 6.5 9.2 10 12 10s5 1.6 5 3.5S14.8 17 12 17s-5-1.6-5-3.5"/></svg>
+          <span>Earnings</span>
+        </button>
+        <button class="side-link" type="button" data-section="withdrawals">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14"/><path d="m18.5 12.5-6.5 6.5-6.5-6.5"/><path d="M4 3h16"/></svg>
+          <span>Withdrawals</span>
+        </button>
+        <button class="side-link" type="button" data-section="analytics">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+          <span>Analytics</span>
+        </button>
+        <span class="side-label">Account</span>
+        <button class="side-link" type="button" data-section="disputes">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6l-8-3Z"/><path d="M12 8v4M12 16h.01"/></svg>
+          <span>Disputes</span>
+        </button>
+        <button class="side-link" type="button" data-section="profile">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4.5 21c0-4.2 3.4-6.5 7.5-6.5s7.5 2.3 7.5 6.5"/></svg>
+          <span>Seller profile</span>
+        </button>
+        <span class="side-label">Buyer</span>
+        <a class="side-link" href="/marketplace.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9h18l-1.5 11h-15L3 9Z"/><path d="M8 9a4 4 0 0 1 8 0"/></svg>
+          <span>Marketplace</span>
+        </a>
+        <a class="side-link" href="/purchases.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2h9l4 4v16H6z"/><path d="M9 11h6M9 15h6"/></svg>
+          <span>My purchases</span>
+        </a>
+      </nav>
+      <div class="side-foot">
+        <div class="side-user" id="sellerBadge"></div>
+        <button class="side-link" type="button" id="signOutBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
+          <span>Sign out</span>
+        </button>
+      </div>
+    </aside>
+
+    <div class="side-scrim" id="sideScrim"></div>
+
+    <div class="main">
+      <header class="topbar">
+        <button class="iconbtn side-toggle" type="button" id="sideToggle" aria-label="Open menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <span class="topbar-title" id="topbarTitle">Overview</span>
+        <span class="spacer"></span>
+        <a class="btn btn-ghost btn-sm" href="/marketplace.html" target="_blank" rel="noopener">View storefront</a>
+        <button class="btn btn-primary btn-sm" type="button" id="topAddBtn">+ New product</button>
+      </header>
+
+      <div class="page">
+        <div class="page-head">
+          <div>
+            <span class="eyebrow">Seller Studio</span>
+            <h1 style="margin-top:0.6rem" id="pageTitle">Welcome back</h1>
+            <p id="pageSub">Manage your listings, orders and earnings — all in one place.</p>
+          </div>
+        </div>
+
+        <section id="panel-overview">
+          <div class="mkt-metrics" id="overviewMetrics">
+            <div class="mkt-skel" style="height:100px"></div>
+          </div>
+          <div class="mkt-split mkt-mt2">
+            <div class="mkt-panel">
+              <div class="mkt-panel-head"><h2>Recent orders</h2><button class="btn btn-ghost btn-sm" data-goto="orders" type="button">View all</button></div>
+              <div id="overviewOrders"><div class="mkt-skel" style="height:100px"></div></div>
+            </div>
+            <div class="stack" style="gap:1rem">
+              <div class="mkt-panel">
+                <h2>Store status</h2>
+                <div id="overviewProfile"></div>
+              </div>
+              <div class="mkt-panel">
+                <h2>Quick actions</h2>
+                <div style="display:grid;gap:0.5rem">
+                  <button class="btn btn-primary" type="button" data-goto="product-form">+ Add a product</button>
+                  <button class="btn btn-ghost" type="button" data-goto="orders">Manage orders</button>
+                  <button class="btn btn-ghost" type="button" data-goto="earnings">View earnings</button>
+                  <button class="btn btn-ghost" type="button" data-goto="profile">Edit seller profile</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="panel-products" hidden>
+          <div class="mkt-toolbar">
+            <div class="mkt-chips" id="productFilters"></div>
+            <span class="spacer" style="flex:1"></span>
+            <button class="btn btn-primary btn-sm" type="button" data-goto="product-form">+ Add product</button>
+          </div>
+          <div id="productsRoot"><div class="mkt-skel" style="height:120px"></div></div>
+        </section>
+
+        <section id="panel-product-form" hidden>
+          <div class="mkt-panel">
+            <div class="mkt-panel-head">
+              <h2 id="formTitle">Add a new listing</h2>
+              <button class="btn btn-ghost btn-sm" type="button" data-goto="products">Back to products</button>
+            </div>
+            <div id="formNotice"></div>
+            <form class="mkt-form" id="productForm">
+              <input type="hidden" id="productId" />
+              <div>
+                <label for="pName">Title</label>
+                <input id="pName" maxlength="140" placeholder="e.g. Premium streaming subscription — 12 months" />
+              </div>
+              <div>
+                <label for="pDescription">Description</label>
+                <textarea id="pDescription" maxlength="6000" placeholder="What the buyer receives, requirements, limitations and support details."></textarea>
+              </div>
+              <div class="two">
+                <div>
+                  <label for="pCategory">Category</label>
+                  <select id="pCategory"></select>
+                </div>
+                <div>
+                  <label for="pPrice">Price (USD)</label>
+                  <input id="pPrice" type="number" min="0.01" step="0.01" placeholder="25.00" />
+                </div>
+              </div>
+              <div class="two">
+                <div>
+                  <label for="pStock">Stock <span class="mkt-muted">(optional)</span></label>
+                  <input id="pStock" type="number" min="0" step="1" placeholder="Leave blank for unlimited" />
+                </div>
+                <div>
+                  <label for="pDeliveryType">Delivery type</label>
+                  <select id="pDeliveryType"></select>
+                </div>
+              </div>
+              <div>
+                <label for="pDelivery">Delivery instructions <span class="mkt-muted">(private until purchase)</span></label>
+                <textarea id="pDelivery" maxlength="2000" placeholder="How will the buyer receive the item? Include your delivery process and expected timing."></textarea>
+              </div>
+              <div>
+                <label for="pExtra">Extra information <span class="mkt-muted">(shown publicly)</span></label>
+                <textarea id="pExtra" maxlength="2000" placeholder="Optional public notes about requirements, region or usage."></textarea>
+              </div>
+              <div>
+                <label>Listing images <span class="mkt-muted">(optional, up to 8)</span></label>
+                <div class="mkt-drop" id="imageDrop" tabindex="0" role="button">
+                  <strong>Drop images here or click to upload</strong>
+                  <span>PNG, JPG, GIF or WebP · max 5 MB each</span>
+                  <input id="imageInput" type="file" accept=".png,.jpg,.jpeg,.gif,.webp" multiple hidden />
+                </div>
+                <div class="mkt-thumb-grid mkt-mt" id="imageList"></div>
+              </div>
+              <div class="mkt-quote" id="commissionPreview">
+                <div class="line"><span>Enter a price to preview commission</span><strong>—</strong></div>
+              </div>
+              <div class="actions">
+                <button class="btn btn-ghost" type="button" id="saveDraftBtn">Save as draft</button>
+                <button class="btn btn-primary btn-glow" type="submit" id="submitProductBtn">Submit for approval</button>
+                <button class="btn btn-ghost" type="button" data-goto="products">Cancel</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <section id="panel-orders" hidden>
+          <div class="mkt-toolbar">
+            <div class="mkt-chips" id="orderFilters"></div>
+            <span class="spacer" style="flex:1"></span>
+            <button class="btn btn-ghost btn-sm" type="button" id="refreshOrders">Refresh</button>
+          </div>
+          <div id="ordersRoot"><div class="mkt-skel" style="height:120px"></div></div>
+        </section>
+
+        <section id="panel-earnings" hidden>
+          <div class="mkt-metrics" id="earningsMetrics"><div class="mkt-skel" style="height:100px"></div></div>
+          <div class="mkt-split mkt-mt2">
+            <div class="mkt-panel">
+              <div class="mkt-panel-head"><h2>Earnings ledger</h2><button class="btn btn-primary btn-sm" type="button" data-goto="withdrawals">Request payout</button></div>
+              <div class="mkt-scroll-x" id="earningsLedger"></div>
+            </div>
+            <div class="mkt-panel">
+              <h2>Payout history</h2>
+              <div id="earningsWithdrawals"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="panel-withdrawals" hidden>
+          <div class="mkt-split">
+            <div class="mkt-panel">
+              <h2>Request a payout</h2>
+              <div class="mkt-quote" id="withdrawBalance"></div>
+              <form class="mkt-form mkt-mt" id="withdrawForm">
+                <div class="two">
+                  <div><label for="wAmount">Amount (USD)</label><input id="wAmount" type="number" min="0.01" step="0.01" placeholder="10.00" /></div>
+                  <div><label for="wMethod">Method</label><select id="wMethod"></select></div>
+                </div>
+                <div><label for="wDetails">Payout details</label><input id="wDetails" maxlength="400" placeholder="Wallet address, PayPal email, etc." /></div>
+                <div class="help" id="withdrawHelp">Pending escrow cannot be withdrawn.</div>
+                <div class="actions"><button class="btn btn-primary" type="submit" id="withdrawBtn">Request payout</button></div>
+              </form>
+            </div>
+            <div class="mkt-panel">
+              <h2>Payout requests</h2>
+              <div id="withdrawalsRoot"><div class="mkt-skel" style="height:100px"></div></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="panel-analytics" hidden>
+          <div class="mkt-toolbar">
+            <div class="mkt-chips" id="analyticsRange">
+              <button class="mkt-chip" type="button" data-days="7">7 days</button>
+              <button class="mkt-chip" type="button" data-days="30" aria-pressed="true">30 days</button>
+              <button class="mkt-chip" type="button" data-days="90">90 days</button>
+            </div>
+            <span class="spacer" style="flex:1"></span>
+            <span class="mkt-small mkt-muted" id="analyticsSummary"></span>
+          </div>
+          <div class="mkt-metrics" id="analyticsMetrics"></div>
+          <div class="mkt-panel mkt-mt2">
+            <div class="mkt-panel-head"><h2>Sales over time</h2><span class="mkt-small mkt-muted">gross order value</span></div>
+            <div class="mkt-chart-box"><canvas id="salesChart" height="240"></canvas></div>
+            <div class="mkt-legend"><span><i style="background:#7c5cff"></i>Gross sales</span></div>
+          </div>
+          <div class="mkt-split mkt-mt2">
+            <div class="mkt-panel"><h2>Top products</h2><div id="topProducts"></div></div>
+            <div class="mkt-panel"><h2>Orders by status</h2><div id="statusBreakdown"></div></div>
+          </div>
+        </section>
+
+        <section id="panel-disputes" hidden>
+          <div class="mkt-toolbar"><span class="mkt-small mkt-muted">Respond quickly with evidence. Disputed funds are never released until an admin resolves the case.</span></div>
+          <div id="disputesRoot"><div class="mkt-skel" style="height:120px"></div></div>
+        </section>
+
+        <section id="panel-profile" hidden>
+          <div class="mkt-split">
+            <div class="mkt-panel">
+              <h2>Public storefront</h2>
+              <form class="mkt-form" id="profileForm">
+                <div><label for="sDisplay">Display name</label><input id="sDisplay" maxlength="60" /></div>
+                <div><label for="sBio">Bio</label><textarea id="sBio" maxlength="1000" placeholder="Tell buyers what you sell and how you support them."></textarea></div>
+                <div class="two">
+                  <div><label for="sMethod">Preferred payout method</label><select id="sMethod"></select></div>
+                  <div><label for="sDetails">Payout details</label><input id="sDetails" maxlength="400" placeholder="Wallet address / PayPal email" /></div>
+                </div>
+                <div class="actions"><button class="btn btn-primary" type="submit" id="saveProfileBtn">Save profile</button></div>
+              </form>
+            </div>
+            <div class="stack" style="gap:1rem">
+              <div class="mkt-panel"><h2>Account</h2><div id="profileAccount"></div></div>
+              <div class="mkt-panel"><h2>Commission</h2><div id="profileCommission"></div></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/api.js"></script>
+  <script src="/js/market.js?v=1"></script>
+  <script src="/js/seller-dashboard.js?v=1"></script>
+</body>
+</html>

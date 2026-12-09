@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#05070e" />
+    <meta
+      name="description"
+      content="Choose Kudsi Shop for game cards and gift cards, DEADCODE for the Words of War typing arcade, or Kudasai Hostings to run your bot."
+    />
+    <title>Kudsi Shop / DEADCODE / Hosting</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #05070e;
+        --panel: #0b0d12;
+        --line: rgba(255, 255, 255, 0.12);
+        --text: #f2f5ff;
+        --muted: #9aa3b8;
+        --shop-a: #6c5ce7;
+        --shop-b: #00d4a0;
+        --game-a: #39ff88;
+        --game-b: #d8b45a;
+        --host-a: #5aa9ff;
+        --host-b: #b78bff;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+      }
+
+      body {
+        min-height: 100vh;
+        min-height: 100dvh;
+        padding: clamp(20px, 4vw, 48px);
+        background:
+          radial-gradient(circle at 12% 8%, rgba(108, 92, 231, 0.16), transparent 34%),
+          radial-gradient(circle at 88% 10%, rgba(57, 255, 136, 0.09), transparent 32%),
+          radial-gradient(circle at 50% 110%, rgba(0, 212, 160, 0.08), transparent 46%),
+          var(--bg);
+        color: var(--text);
+        font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        background-image: linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+        background-size: 100% 4px;
+        opacity: 0.5;
+      }
+
+      .shell {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        width: min(1120px, 100%);
+        min-height: calc(100dvh - clamp(40px, 8vw, 96px));
+        margin: 0 auto;
+      }
+
+      .masthead {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: clamp(18px, 3vw, 30px);
+      }
+
+      .mark {
+        display: inline-flex;
+        align-items: baseline;
+        gap: 2px;
+        font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.28em;
+        color: var(--text);
+      }
+
+      .mark span {
+        color: var(--shop-b);
+      }
+
+      .kicker {
+        margin: 0;
+        color: var(--muted);
+        font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+        font-size: 10px;
+        letter-spacing: 0.2em;
+        text-align: right;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(40px, 7vw, 82px);
+        font-weight: 800;
+        letter-spacing: -0.035em;
+        line-height: 0.98;
+      }
+
+      .lede {
+        max-width: 46ch;
+        margin: 12px 0 clamp(24px, 4vw, 40px);
+        color: var(--muted);
+        font-size: clamp(15px, 1.6vw, 18px);
+      }
+
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: clamp(14px, 2.2vw, 24px);
+      }
+
+      .card {
+        --a: var(--shop-a);
+        --b: var(--shop-b);
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        min-height: clamp(340px, 42vh, 440px);
+        padding: clamp(22px, 3vw, 36px);
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background:
+          linear-gradient(160deg, color-mix(in srgb, var(--a) 12%, transparent), transparent 46%),
+          linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.008)),
+          var(--panel);
+        color: inherit;
+        text-decoration: none;
+        isolation: isolate;
+        transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+      }
+
+      .card::before {
+        content: "";
+        position: absolute;
+        top: -42%;
+        right: -28%;
+        z-index: -1;
+        width: 78%;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: radial-gradient(circle, color-mix(in srgb, var(--a) 34%, transparent), transparent 68%);
+        filter: blur(18px);
+        opacity: 0.7;
+      }
+
+      .card:hover,
+      .card:focus-visible {
+        border-color: color-mix(in srgb, var(--b) 55%, transparent);
+        box-shadow: 0 24px 70px color-mix(in srgb, var(--a) 22%, transparent);
+        transform: translateY(-4px);
+        outline: none;
+      }
+
+      .card:focus-visible {
+        outline: 2px solid var(--b);
+        outline-offset: 4px;
+      }
+
+      .card--game {
+        --a: var(--game-a);
+        --b: var(--game-b);
+        background:
+          linear-gradient(160deg, color-mix(in srgb, var(--a) 10%, transparent), transparent 46%),
+          linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.006)),
+          #07110b;
+      }
+
+      .card--host {
+        --a: var(--host-a);
+        --b: var(--host-b);
+        background:
+          linear-gradient(160deg, color-mix(in srgb, var(--a) 12%, transparent), transparent 46%),
+          linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.006)),
+          #070b14;
+      }
+
+      .card__top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .badge,
+      .card__no {
+        font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+        font-size: 9px;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+      }
+
+      .badge {
+        padding: 6px 9px;
+        border: 1px solid color-mix(in srgb, var(--b) 42%, transparent);
+        border-radius: 999px;
+        color: var(--b);
+      }
+
+      .card__no {
+        color: var(--muted);
+      }
+
+      .card__mark {
+        display: block;
+        margin: clamp(22px, 4vw, 38px) 0 10px;
+        font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+        font-size: clamp(42px, 6vw, 68px);
+        font-weight: 700;
+        line-height: 0.9;
+        color: color-mix(in srgb, var(--b) 82%, var(--text));
+      }
+
+      .card--game .card__mark {
+        font-size: clamp(30px, 4.4vw, 46px);
+        letter-spacing: -0.02em;
+      }
+
+      .card--host .card__mark {
+        font-size: clamp(38px, 5.2vw, 58px);
+      }
+
+      .card__name {
+        display: block;
+        margin: 0;
+        font-size: clamp(26px, 3.2vw, 40px);
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1.02;
+      }
+
+      .card__name em {
+        color: var(--b);
+        font-style: normal;
+      }
+
+      .card__copy {
+        display: block;
+        max-width: 34ch;
+        margin-top: 12px;
+        color: var(--muted);
+        font-size: clamp(13px, 1.4vw, 15px);
+        line-height: 1.6;
+      }
+
+      .card__cta {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        align-self: flex-start;
+        margin-top: auto;
+        padding-top: 22px;
+        color: var(--text);
+        font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+      }
+
+      .card__cta svg {
+        width: 16px;
+        height: 16px;
+        color: var(--b);
+        transition: transform 180ms ease;
+      }
+
+      .card:hover .card__cta svg,
+      .card:focus-visible .card__cta svg {
+        transform: translateX(4px);
+      }
+
+      .card__note {
+        display: block;
+        margin-top: 10px;
+        color: color-mix(in srgb, var(--muted) 78%, transparent);
+        font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+        font-size: 9px;
+        letter-spacing: 0.08em;
+        line-height: 1.6;
+      }
+
+      .foot {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-top: clamp(22px, 3vw, 32px);
+        color: var(--muted);
+        font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+        font-size: 9px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+
+      @media (max-width: 1100px) {
+        .cards {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 760px) {
+        body {
+          padding: 18px;
+        }
+
+        .shell {
+          justify-content: flex-start;
+          min-height: calc(100dvh - 36px);
+        }
+
+        .kicker {
+          display: none;
+        }
+
+        .cards {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .card {
+          min-height: 280px;
+        }
+
+        .card__mark {
+          margin-top: 20px;
+        }
+
+        .lede {
+          margin-bottom: 20px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          transition: none !important;
+          animation: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="masthead">
+        <span class="mark">90<span>DSI</span></span>
+        <p class="kicker">Three worlds // one domain</p>
+      </header>
+
+      <h1>Choose your side.</h1>
+      <p class="lede">Buy something. Break something. Run something. All one tap away.</p>
+
+      <div class="cards">
+        <a class="card card--shop" href="/shop/">
+          <span class="card__top">
+            <span class="badge">Store</span>
+            <span class="card__no">01</span>
+          </span>
+          <span class="card__mark" aria-hidden="true">K</span>
+          <span class="card__name">Kudsi <em>Shop</em></span>
+          <span class="card__copy">
+            Game cards, gift cards and wallet top-ups, delivered to your inbox in seconds.
+          </span>
+          <span class="card__cta">
+            Enter the shop
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="square" />
+            </svg>
+          </span>
+        </a>
+
+        <a class="card card--game" href="/play/">
+          <span class="card__top">
+            <span class="badge">Arcade</span>
+            <span class="card__no">02</span>
+          </span>
+          <span class="card__mark" aria-hidden="true">DEADCODE</span>
+          <span class="card__name">Type or <em>die.</em></span>
+          <span class="card__copy">
+            English words, endless waves and a boss every fifth wave. Arcade-ready on phones;
+            the full campaign wants a keyboard.
+          </span>
+          <span class="card__cta">
+            Play DEADCODE
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="square" />
+            </svg>
+          </span>
+          <span class="card__note">Phone mode // Words of War arcade only</span>
+        </a>
+
+        <a class="card card--host" href="/host/">
+          <span class="card__top">
+            <span class="badge">Hosting</span>
+            <span class="card__no">03</span>
+          </span>
+          <span class="card__mark" aria-hidden="true">{ }</span>
+          <span class="card__name">Kudasai <em>Hostings</em></span>
+          <span class="card__copy">
+            Upload your Telegram or Discord bot, add secrets, and let an admin review it.
+            Files, logs and status live in one private dashboard.
+          </span>
+          <span class="card__cta">
+            Open hosting
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="square" />
+            </svg>
+          </span>
+          <span class="card__note">24/7 panel // reviewed before it runs</span>
+        </a>
+      </div>
+
+      <footer class="foot">
+        <span>Kudsi Shop · DEADCODE · Kudasai Hostings</span>
+        <span>No download required</span>
+      </footer>
+    </main>
+  </body>
+</html>
